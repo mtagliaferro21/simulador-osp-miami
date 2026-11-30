@@ -1,34 +1,29 @@
-# Fiberlog OSP simulator
+# Fiberlog OSP — real street inspection
 
-Static OSP training simulator published with GitHub Pages. English technical UI and Fiberlog branding; SCORM 1.2 export for TalentLMS.
+Static training site on GitHub Pages with a SCORM 1.2 package for TalentLMS.
 
-## Two views
+## Current experience
 
-- **360° Street Route**: the existing official Google Street View embed near 25.8415426, -80.2650244 on E 21st Street, Hialeah. See `site-location.js` for provenance. Google serves its imagery and attribution; it is not copied into the repository or ZIP. Internet access is required. The iframe remains mounted when exercises are opened.
-- **Illustrated Exercises**: three newly generated full-spherical viewpoints of a straight Hialeah-inspired street. Drag to rotate; click road arrows or Previous / Next to change viewpoint; mouse wheel or +/− to zoom. Look at AE Fiber / UG Access points the camera at the relevant marker. Open directly with `?view=practice`.
+The main route uses only the original Google Street View embed for E 21st Street, Hialeah, near **25.8415426, -80.2650244**. `site-location.js` retains the inspected starting panorama, 859 E 21st St, December 2022, about 13 m from the selected point. Google serves the imagery, attribution, drag, street navigation and zoom. No imagery is downloaded or repackaged. Network access to Google is required; quality is limited by the capture and available resolution.
 
-Illustrated markers project with the camera and open the existing asset cards. Twelve categories include Stormwater, Water, Sanitary Sewer, Power, Telco fiber cable, splice closure, slack storage, riser and surface access. The expandable Asset Directory & Inspection Questions contains every asset and four graded questions. The removed UG / AE Close-ups tab stays removed; close-up images remain in cards and questions.
+The viewer fills the available width and most of the viewport height. **Expand Viewer** hides the surrounding header to maximize the viewing area; **Exit Expanded View** restores it. The Google fullscreen control remains available. **Utilities & Questions** opens an optional evidence panel. Its state changes and opening a question do not recreate the iframe or reset the current route. Existing `?view=practice` links open this same real route.
 
-## Imagery and quality limits
+## Observations, not an invented inventory
 
-`photos/hialeah/route-1.webp` through `route-3.webp` are native **1774 × 887** 2:1 generated spherical panoramas, encoded losslessly without resizing. These are not 4K photographs. They illustrate related positions, not a metrically consistent survey; generated geometry can vary. Added fiber and UG assets are not a verified inventory of the actual street. Underground alignments and connectivity require evidence.
+`site-observations.js` records a visual review near **833 E 21st St**, panorama `DTUFlRTiVORQ0FGZtSjORQ`, one westward Street View step from the start. The review identifies visible wooden poles, equipment consistent with a pole-mounted transformer, lower cables/inline hardware, streetlights and vegetation. The capture date at that reference point is unknown. Review date is not capture date or field verification.
 
-`illustrated-route.js` defines calibrated angular anchors, controls and route lifecycle. `panorama.js` renders rectilinear views with WebGL, bilinear sampling and a CPU fallback. No mismatched detail overlays are applied to this route. Source colors are preserved. Zoom is bounded at 90–120%; no claim of unlimited lossless zoom. Detailed asset illustrations are preserved separately. The viewport is centered and capped at 960 CSS pixels to limit enlargement.
+Fiber versus copper/coax, ownership, capacity and buried networks are unconfirmed. Water, Sanitary Sewer, Stormwater, Gas and UG access structures are explicitly pending verification; this does not establish absence. Observations refer to a fixed reference view, not the current moving camera. This is not a complete/current asset survey. Field identification and utility records are required for that.
 
-Older `panoramas/` and `photo-details.js` assets are retained in the repository for history but are not loaded by this version or included in its SCORM ZIP.
+The generated 360 route and its placed utility markers have been removed from the active page. Legacy panorama scripts/images remain in Git history/the checkout but are neither loaded nor packaged. Three rectilinear images remain only in clearly labeled reference questions; they are not photographs of verified assets at this site.
 
-## Learner response tracking
+## Tracking and packaging
 
-`tracking.js` records each Check Answer submission, correct/incorrect attempt totals, first and latest answers, score and completion. Retries preserve history. Public GitHub Pages is anonymous practice stored in the same browser tab; it is not instructor reporting. The SCORM package requires the LMS API, records interactions and restores progress. No learner records are published in GitHub.
-
-The four question IDs, choices and answer keys remain unchanged. See [SCORM_GUIDE.md](SCORM_GUIDE.md) for grading, instructor reporting and portal acceptance checks. Uploading new source to GitHub does not replace an existing TalentLMS ZIP.
-
-## Validation and packaging
+Four question IDs, choice texts and answer keys are unchanged. `tracking.js` preserves correct/incorrect submissions, first/latest answers, completion and retry history. GitHub Pages runs anonymous tab-local practice, not centralized instructor reporting. The SCORM package requires an LMS API. See [SCORM_GUIDE.md](SCORM_GUIDE.md) for the target-portal acceptance check and reporting behavior.
 
 ```sh
 node --test tests/*.test.cjs
-node --check illustrated-route.js
+node --check site-observations.js
 python3 scripts/build-scorm.py ../deliverables/Fiberlog_OSP_SCORM12.zip
 ```
 
-Browser checks cover panorama loading, forward/back floor arrows, all three viewpoints, drag, wheel zoom, fiber card, question access and return. Existing tracking tests cover resume, retries, failed/partial commits, review mode, CSV and suspend-data limits. The native TalentLMS report layout still requires acceptance testing in the target portal.
+Browser QA: enlarged viewport, expansion/exit, native street navigation, evidence card, question access and return preserving the panorama. The build validates manifest references and ZIP integrity. GitHub updates do not replace an existing TalentLMS SCORM ZIP.

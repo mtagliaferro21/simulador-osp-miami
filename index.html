@@ -163,33 +163,38 @@ body { margin: 0; }
 .md-zoom-note{text-align:center;font-size:.75rem;color:#315169;min-height:1.4em}
 @media(max-width:540px){.md-training-overview .md-utility-pin{min-width:26px;height:26px;font-size:.6rem!important}.md-training-overview figcaption{font-size:.6rem;bottom:4px;left:4px;max-width:90%}.md-street-camera{min-height:240px}.md-street-caption{font-size:.6rem}.md-content[data-view="overview"]{padding:14px 10px}}
 
-/* Illustrated spherical route: controls stay directly below the viewport. */
-.md-content[data-view="overview"]{max-width:1240px;padding:14px 20px}
-.md-content[data-view="overview"]>h1{font-size:clamp(1.4rem,2.6vw,2rem);margin-bottom:6px}
-.md-content[data-view="overview"]>p{margin-bottom:8px}
-.ir-camera{position:relative;isolation:isolate;overflow:hidden;background:#15334b;border-radius:14px;width:100%;max-width:960px;margin:auto;height:clamp(240px,calc(100dvh - 420px),430px);touch-action:none;cursor:grab;user-select:none}
-.ir-camera:active{cursor:grabbing}
-.ir-camera:focus-visible{outline:3px solid #087da6;outline-offset:3px}
-.ir-camera>canvas{display:block;width:100%;height:100%}
-.ir-anchors{position:absolute;inset:0;pointer-events:none}
-.ir-anchors button{pointer-events:auto;z-index:2;min-width:36px;height:36px;font-size:.8rem!important}
-.ir-anchors [hidden],.ir-loading[hidden]{display:none!important}
-.ir-anchors .ir-road-arrow{position:absolute;transform:translate(-50%,-50%);border:2px solid white;background:#0b2545;color:white;border-radius:50%;width:48px!important;height:44px!important;font-size:1.3rem!important;box-shadow:0 2px 8px #0006}
-.ir-zoom{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:8px;background:#0b2545;color:white;padding:4px;border-radius:10px;z-index:3}
-.ir-zoom button{width:36px;height:36px;border:0;border-radius:7px;background:white;color:#0b2545;font-size:1.2rem!important}
-.ir-zoom button:disabled{opacity:.55}
-.ir-zoom output{min-width:44px;text-align:center;font-size:.8rem}
-.ir-caption{position:absolute;bottom:8px;left:8px;background:#0b2545e8;color:white;border-radius:5px;padding:4px 8px;font-size:.7rem;pointer-events:none}
-.ir-loading{position:absolute;inset:0;display:grid;place-content:center;background:#15334b;color:white;z-index:4;text-align:center}
-.ir-navigation{margin-top:8px}.ir-focus{margin-top:6px}
-#ir-help{text-align:center;font-size:.85rem;line-height:1.4}
-.ir-details{margin:10px auto;max-width:1120px}.ir-details>summary{cursor:pointer;text-align:center;font-weight:700;padding:8px;border:1px solid #b9cddd;border-radius:8px}
-.ir-details .md-utility-links{margin:10px 0}
-@media(max-width:540px){.md-content[data-view="overview"]{padding:10px}.ir-camera{height:320px}.ir-caption{font-size:.6rem}.ir-anchors button{min-width:32px;height:32px}.ir-navigation{gap:5px}}
-
+/* Real imagery fills the available workspace; the evidence panel is optional. */
+.md-simulator[data-view="realStreet"]{height:100dvh;min-height:540px}
+.md-simulator[data-view="realStreet"] .md-header{padding:6px 20px;gap:12px}
+.md-content[data-view="realStreet"]{max-width:none;padding:10px 16px;gap:8px;margin:0;overflow:hidden}
+.md-site-title{display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;flex:none}
+.md-site-title h1{font-size:clamp(1.25rem,2vw,1.8rem);margin:0}
+.md-site-title .md-location{font-size:.78rem;text-align:right;margin:0}
+.md-route-stage{display:flex;position:relative;flex:1;min-height:240px;gap:10px}
+.md-real-viewer{min-width:0;min-height:240px;margin:0;border-radius:12px}
+.md-route-stage:fullscreen{width:100vw;height:100vh;background:#f3f7fa;padding:8px}
+.md-evidence-panel{width:330px;flex:none;overflow:auto;background:white;border:1px solid #ccdae6;border-radius:12px;padding:14px}
+.md-evidence-panel[hidden]{display:none}
+.md-evidence-panel h2{font-size:1rem;margin:0}.md-evidence-panel h3{font-size:.9rem;margin:16px 0 8px}
+.md-evidence-panel p{font-size:.8rem;color:#315169;line-height:1.4;margin:8px 0}
+.md-evidence-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.md-evidence-top button{min-width:36px;min-height:36px;border:1px solid #9cb3c6;background:white;border-radius:8px;color:#0b2545;font-size:1.2rem}
+.md-observation-button{display:block;width:100%;padding:9px 10px;text-align:left;border:1px solid #d5e3ee;border-radius:8px;background:#f5f9fc;color:#0b2545;margin:6px 0}
+.md-observation-button strong{display:block;font-size:.85rem}.md-observation-button span{display:block;font-size:.73rem;color:#456079;margin-top:2px}
+.md-evidence-panel .md-site-questions{display:grid;grid-template-columns:1fr}
+.md-evidence-panel .md-site-questions button{text-align:left;justify-content:flex-start}
+.md-site-tools{flex:none;gap:8px}.md-site-tools button,.md-site-tools a{font-size:.8rem;min-height:36px;padding:6px 11px}
+.md-site-tools [aria-expanded="true"]{background:#0b2545;color:white}
+.md-source-line{font-size:.72rem;color:#3d5870;text-align:center;margin:0!important;flex:none}
+.md-mouse-guide{flex:none;line-height:1.3}
+.md-simulator.md-focus{position:fixed;inset:0;z-index:10000;height:100dvh;min-height:0}
+.md-focus .md-header,.md-focus .md-tracking,.md-focus .md-site-title,.md-focus .md-mouse-guide,.md-focus .md-source-line{display:none}
+.md-focus .md-content[data-view="realStreet"]{padding:6px;max-height:100dvh}
+.md-utility-dialog .md-evidence-status{display:inline-block;padding:4px 8px;border:1px solid #aac0d2;border-radius:6px;font-size:.8rem;margin:4px 0}
+@media(max-width:900px){.md-evidence-panel{position:absolute;right:8px;top:8px;bottom:8px;width:min(350px,calc(100% - 16px));z-index:3;box-shadow:0 6px 25px #17304944}.md-site-title{align-items:flex-start}.md-site-title .md-location{max-width:45%}}
+@media(max-width:540px){.md-simulator[data-view="realStreet"]{height:100dvh;min-height:600px}.md-content[data-view="realStreet"]{padding:8px}.md-site-title{display:block}.md-site-title .md-location{text-align:left;max-width:none;margin-top:3px}.md-mouse-guide{font-size:.72rem;gap:4px 10px}.md-site-tools{gap:5px}.md-site-tools button,.md-site-tools a{padding:5px 8px;font-size:.72rem}.md-real-viewer{height:auto;flex:1}.md-simulator[data-view="realStreet"] .md-header .md-progress{margin-left:auto;width:auto}}
 </style>
-<script src="./panorama.js?v=20261130-illustrated360" defer></script>
-<script src="./illustrated-route.js?v=20261130-illustrated360" defer></script>
+<script src="./site-observations.js?v=20261130-real" defer></script>
 <script src="./site-location.js?v=20261130-hialeah" defer></script>
 <script src="./tracking-config.js?v=20261127-tracking" defer></script>
 <script src="./tracking.js?v=20261127-tracking" defer></script>
@@ -228,7 +233,6 @@ window.addEventListener("DOMContentLoaded", startSimulator);
 function startSimulator() {
 // Edita las preguntas, opciones y explicaciones en este bloque.
 const brand = "./datos/fiberlog.png";
-const street = "./photos/hialeah/overview.webp";
 
 const stops = [
   {
@@ -273,106 +277,12 @@ const stops = [
   },
 ];
   // Utility types and supporting evidence used in the training exercise.
-  const utilities = {
-    drain: {
-      title: "Storm Drain Inlet", service: "Stormwater", mark: "STORM", color: "#315169", exercise: 0,
-      visible: "A grate next to the curb collects roadway runoff.",
-      evidence: "Check the stormwater asset inventory to confirm the connection, pipe alignment, and elevations.",
-    },
-    cover: {
-      title: "Access Cover", service: "Utility Type Unverified", mark: "UNK", color: "#475569", exercise: 1,
-      visible: "Rectangular cover consistent with a handhole. The cover marking is illegible.",
-      evidence: "Check the access structure’s identification against the operator’s drawings or asset inventory.",
-    },
-    light: {
-      title: "Streetlight Pole", service: "Power · Street Lighting", mark: "POWER", color: "#865200", exercise: 3,
-      visible: "Pole with a mast arm and luminaire for roadway lighting.",
-      evidence: "The exercise identifies this pole as a street lighting asset. Verify the asset tag, owner, and attachment authorization before considering it for OSP use.",
-    },
-    hydrant: {
-      title: "Fire Hydrant", service: "Water · Potable Water", mark: "WATER", color: "#075985",
-      visible: "Aboveground hydrant in the grass verge on the left side of the street.",
-      evidence: "The exercise inventory links this hydrant to the potable water system. For field verification, request the asset ID and water system drawings.",
-    },
-    sewer: {
-      title: "Sanitary Sewer Manhole", service: "Sewer · Sanitary Sewer", mark: "SEWER", color: "#6b3b79",
-      visible: "Round manhole cover flush with the roadway.",
-      evidence: "The exercise inventory identifies this as a sanitary sewer manhole. In the field, verify its asset ID and system classification against the operator’s records.",
-    },
-    transformer: {
-      title: "Pad-Mounted Transformer", service: "Power · Electric Distribution", mark: "POWER", color: "#865200",
-      visible: "Green enclosure on a pad next to the sidewalk. This enclosure houses a distribution transformer in the exercise.",
-      evidence: "Verify the asset number and owner in the power utility’s asset inventory.",
-    },
-    telecom: {
-      title: "Telco Pedestal", service: "Telco · Telecommunications", mark: "TELCO", color: "#146052",
-      visible: "Aboveground pedestal next to the sidewalk that provides access to telecommunications connections.",
-      evidence: "The exercise inventory confirms the utility type. In the field, check the owner’s label and request drawings to verify connections and duct routes.",
-    },
-  };
-
-  Object.assign(utilities, {
-    grate: {
-      title: "Curbside Storm Drain Grate", service: "Stormwater", mark: "STORM", color: "#315169",
-      visible: "A rectangular grate is set into the gutter along the left curb.",
-      evidence: "Check the drainage inventory for the inlet ID and connected pipe. Confirm invert elevations before assessing an underground crossing.",
-    },
-    roundCover: {
-      title: "Water Access Cover", service: "Water · Asset Type Unverified", mark: "WATER", color: "#075985",
-      visible: "A round cover in the roadway is marked WATER. The specific asset under the cover requires verification.",
-      evidence: "Verify the asset ID, owner, and function in the water utility’s records.",
-    },
-    distribution: {
-      title: "Overhead Distribution Pole", service: "Power · Electric Distribution", mark: "POWER", color: "#865200",
-      visible: "A wood pole supports a crossarm, insulators, and overhead conductors.",
-      evidence: "Verify the pole ID, owner, and documented attachments. Request applicable clearance and attachment requirements from the owner.",
-    },
-    telcoCover: {
-      title: "Telco Handhole", service: "Telco · Telecommunications", mark: "TELCO", color: "#146052",
-      visible: "A rectangular access cover is flush with the grass verge. The exercise inventory identifies it as a Telco handhole.",
-      evidence: "Verify the asset ID and owner in the operator’s inventory. Request duct and connection records before evaluating an OSP tie-in.",
-    },
-  });
-
-  // All positions below belong to generated, site-inspired training images.
-  Object.assign(utilities, {
-    fiber: {title:"Lashed Fiber-Optic Cable",service:"Telco · AE",mark:"FIBER",color:"#146052",photo:"fiber",
-      visible:"The lower communications cable is supported on a messenger strand. In this exercise it represents aerial fiber; the upper crossarm carries Power conductors.",
-      evidence:"Cable appearance alone does not confirm fiber or ownership. Verify cable tags, operator records, attachment heights and applicable clearance requirements."},
-    splice: {title:"Fiber Splice Closure",service:"Telco · AE",mark:"SPLICE",color:"#146052",photo:"fiber",
-      visible:"A sealed black closure is attached beside the pole in the communications space. It houses fiber splices in this illustrative exercise.",
-      evidence:"Verify the closure ID, operator, splice records and cable routing. A visible closure does not establish spare capacity or permission to connect."},
-    slack: {title:"Fiber Slack Storage",service:"Telco · AE",mark:"SLACK",color:"#146052",photo:"fiber",
-      visible:"An organized loop stores additional cable length near the splice closure.",
-      evidence:"Verify the operator's slack-storage hardware, minimum bend radius and support requirements. Do not estimate usable spare fiber from a photograph."},
-    riser: {title:"AE-to-UG Riser",service:"Telco · AE / UG",mark:"RISER",color:"#146052",photo:"handhole",
-      visible:"A protective conduit runs down the wood pole and enters the ground beside a closed access structure. The buried route is not visible.",
-      evidence:"Verify cable continuity, conduit route, handhole connection and depth in records or authorized field verification. Proximity alone does not prove connectivity."},
-    meter: {title:"Water Meter Box",service:"Water · UG Access",mark:"WATER",color:"#075985",
-      visible:"A small rectangular box in the left verge represents water-meter access in this exercise.",
-      evidence:"Verify the cover markings, asset ID and water service records. The illustration does not establish the buried service alignment or depth."},
-    tree: {title:"Tree",service:"Site Feature · Vegetation",mark:"TREE",color:"#476b43",photo:"tree",exercise:2,
-      visible:"A tree stands beside the sidewalk and grass verge.",
-      evidence:"Verify tree protection requirements, access and the excavation work envelope before planning underground construction."}
-  });
-  utilities.drain.photo="drain";
-  utilities.cover.photo="handhole";
-  utilities.light.photo="tree";
-  utilities.distribution.photo="fiber";
-  const viewpoints = [
-    {photo:street,name:"E 21st Street · UG & AE Recreation",alt:"Site-inspired Hialeah street with surface utility access and aerial fiber components.",
-      assets:[["drain",16,93],["cover",87,81],["hydrant",15,73],["meter",10,84],["sewer",36,91],["light",22,47],["distribution",77,12],["fiber",64,38],["splice",84,30],["slack",91,36],["riser",79,66],["tree",5,43]]},
-    {photo:"./photos/hialeah/fiber.webp",name:"AE · Fiber Cable, Splice & Slack",alt:"Close-up of fiber cable, splice closure and slack below power conductors.",
-      assets:[["fiber",24,61],["splice",57,55],["slack",81,69],["distribution",43,16],["riser",40,76]]},
-    {photo:"./photos/hialeah/handhole.webp",name:"AE / UG · Riser & Access Structure",alt:"Pole riser enters the ground beside a closed rectangular access cover.",assets:[["riser",32,56],["cover",65,79]]},
-    {photo:"./photos/hialeah/drain.webp",name:"UG · Stormwater Surface Access",alt:"Close-up of a storm inlet and water meter box.",assets:[["drain",47,74],["meter",71,20]]},
-    {photo:"./photos/hialeah/tree.webp",name:"Site Features · Tree & Streetlight",alt:"Tree and streetlight beside the sidewalk in the recreated Hialeah streetscape.",assets:[["tree",44,65],["light",70,49]]}
-  ];
+  const observations = window.OSP_SITE_OBSERVATIONS;
   const tracker = window.createOSPTracking(stops, window.OSP_TRACKING_CONFIG || {});
   const site = window.OSP_SITE_LOCATION;
   const resumed = tracker.snapshot();
   const state = {
-    view: new URLSearchParams(location.search).get("view") === "practice" ? "overview" : "realStreet", active: 0, selected: null,
+    view: "realStreet", active: 0, selected: null,
     answers: Object.fromEntries(stops.flatMap((stop, i) => resumed.rows[i].n ? [[stop.id, resumed.rows[i].last]] : [])),
     retrying: false, questionStarted: Date.now(),
     backTo: "realStreet",
@@ -380,8 +290,7 @@ const stops = [
   const root = document.querySelector("#recorrido");
   const utilityDialog = root.querySelector(".md-utility-dialog");
   let transitionTimer;
-  let illustratedRoute;
-  const routePose = {index:0,x:58,y:-12,zoom:1};
+
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, character =>
@@ -397,54 +306,43 @@ const stops = [
     return '<button type="button" class="md-secondary" data-view="summary">View Results</button>';
   }
 
-  function routeModes(active) {
-    return `<nav class="md-route-modes" aria-label="Inspection view">
-      <button class="md-secondary" type="button" data-view="realStreet" aria-pressed="${active === "realStreet"}">360° Street Route</button>
-      <button class="md-secondary" type="button" data-view="overview" aria-pressed="${active === "overview"}">Illustrated Exercises</button>
-    </nav>`;
+  function evidencePanel() {
+    const observed = observations.assets.filter(a=>!a.status.startsWith("Not confirmed"));
+    const pending = observations.assets.filter(a=>a.status.startsWith("Not confirmed"));
+    const buttons = rows => rows.map(a=>`<button class="md-observation-button" type="button" data-observation="${a.id}"><strong>${escapeHtml(a.title)}</strong><span>${escapeHtml(a.status)}</span></button>`).join("");
+    return `<aside class="md-evidence-panel" id="md-evidence-panel" aria-label="Utilities and inspection questions" hidden>
+      <div class="md-evidence-top"><h2>Utilities & Questions</h2><button type="button" data-view="realStreet" aria-label="Close utilities panel">×</button></div>
+      <p>Image review near <strong>833 E 21st St</strong>, one street arrow west of the start. These notes do not track your current camera position.</p>
+      <h3>Observed in the imagery</h3>${buttons(observed)}
+      <h3>Requires verification</h3>${buttons(pending)}
+      <p>Not confirmed does not mean absent. No complete or current utility inventory has been verified.</p>
+      <h3>Practice Questions</h3><p>Separate illustrated examples. They are not evidence of assets on this street.</p>
+      <div class="md-site-questions">${stops.map((stop,i)=>`<button class="md-secondary" type="button" data-open="${i}">${escapeHtml(stop.title)}</button>`).join("")}</div>
+      <p>For underground routes, ownership and fiber identification, use verified field information and utility records.</p></aside>`;
   }
 
   function realStreetView() {
-    const tasks = stops.map((stop, i) => `<button class="md-secondary" type="button" data-open="${i}">${escapeHtml(stop.title)}${stop.id in state.answers ? " ✓" : ""}</button>`).join("");
-    return `<div class="md-site-title"><h1 tabindex="-1">360° Street Route · ${escapeHtml(site.title)}</h1>
-      <p>Selected location: ${site.selectedLatitude}, ${site.selectedLongitude} · Miami-Dade County, Florida</p></div>
-      ${routeModes("realStreet")}
-      <ul class="md-mouse-guide" aria-label="Mouse controls"><li><strong>Drag</strong> · Look around 360°</li><li><strong>Click street arrows</strong> · Move forward / back</li><li><strong>Mouse wheel or + / −</strong> · Zoom</li></ul>
-      <div class="md-real-viewer"><iframe title="Real Street View on E 21st Street, Hialeah" src="${escapeHtml(site.embedUrl)}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    return `<div class="md-site-title"><h1 tabindex="-1">${escapeHtml(site.title)} · Real Street Inspection</h1>
+      <p class="md-location">Selected location: ${site.selectedLatitude}, ${site.selectedLongitude}<br>Miami-Dade County, Florida</p></div>
+      <ul class="md-mouse-guide" aria-label="Mouse controls"><li><strong>Drag</strong> · Look around 360°</li><li><strong>Street arrows</strong> · Move forward / back</li><li><strong>Wheel or + / −</strong> · Zoom</li></ul>
+      <div class="md-route-stage"><div class="md-real-viewer"><iframe title="Real Street View on E 21st Street, Hialeah" src="${escapeHtml(site.embedUrl)}" allow="fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>${evidencePanel()}</div>
       <div class="md-site-tools">
         <button class="md-secondary" type="button" data-site-start>Return to Start</button>
-        <a class="md-secondary" href="${escapeHtml(site.streetViewUrl)}" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>
+        <button class="md-secondary" type="button" data-panel-toggle aria-controls="md-evidence-panel" aria-expanded="false">Utilities & Questions</button>
+        <button class="md-secondary" type="button" data-expand-view aria-pressed="false">Expand Viewer</button>
         ${summaryButton()}
+        <a class="md-secondary" href="${escapeHtml(site.streetViewUrl)}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
       </div>
-      <p class="md-site-note">Starting panorama: ${escapeHtml(site.panoramaLabel)} · ${escapeHtml(site.captureDate)} · Approximately 13 m from the selected point. Original Google imagery requires internet; sharpness depends on capture quality, zoom and tile loading.</p>
-      <div class="md-site-questions" role="group" aria-label="Illustrated practice questions">${tasks}</div>
-      <p class="md-site-note">Practice uses a Hialeah-inspired recreation with UG access points and AE fiber components. Added assets are not a verified inventory of this street.</p>`;
+      <p class="md-source-line">Original Google imagery · Start: ${escapeHtml(site.panoramaLabel)} / ${escapeHtml(site.captureDate)} · Approx. 13 m from your point. Sharpness depends on capture, zoom and loading; imagery may not reflect current conditions.</p>`;
   }
 
-  function overview() {
-    const links = viewpoints[0].assets.map(([id],i) => `<button class="md-utility-link" style="--utility-color:${utilities[id].color}" type="button" data-utility="${id}">${i+1} · ${escapeHtml(utilities[id].title)}</button>`).join("");
-    return `<h1 tabindex="-1">E 21st Street · UG & AE Practice</h1>
-      <p>360° illustrated recreation · Hialeah · 25.8415426, -80.2650244</p>
-      ${routeModes("overview")}
-      <p id="ir-help">Drag to look around · Click street arrows or Previous / Next to move · Mouse wheel or + / − to zoom</p>
-      <div id="ir-route"></div>
-      <details class="ir-details"><summary>Asset Directory & Inspection Questions</summary>
-      <div class="md-utility-links" aria-label="Illustrated utilities">${links}</div>
-      <div class="md-site-questions">${stops.map((stop,i)=>`<button class="md-secondary" type="button" data-open="${i}">${escapeHtml(stop.title)}${stop.id in state.answers ? " ✓" : ""}</button>`).join("")}</div>
-      <p class="md-example-note">AE = aerial · UG = underground. Generated viewpoints illustrate the same street; geometry may vary between views. Added assets are not a verified site inventory. Buried routes and connections require verification.</p>
-      <p class="md-example-note">Zoom is limited to 90–120%. Native panoramas: 1774 × 887 pixels. Use asset cards for larger detail illustrations. Keyboard: arrow keys to look, W / S to move, + / − to zoom.</p></details>`;
-  }
-
-  function openUtility(id) {
-    const asset = utilities[id];
-    utilityDialog.innerHTML = `<div class="md-utility-top">
-      <span class="md-utility-badge" style="--utility-color:${asset.color}">${escapeHtml(asset.service)}</span>
-      <button type="button" class="md-utility-close" data-close-utility aria-label="Close Asset Card" autofocus>×</button>
-      </div><h2 id="md-utility-title">${escapeHtml(asset.title)}</h2>
-      ${asset.photo ? image("./photos/hialeah/"+asset.photo+".webp",asset.title+" in the site-inspired recreation","Illustrative detail · Hialeah") : ""}
-      <dl><dt>Visual Observation</dt><dd>${escapeHtml(asset.visible)}</dd>
-      <dt>Evidence to Verify</dt><dd>${escapeHtml(asset.evidence)}</dd></dl>
-      ${asset.exercise === undefined ? "" : `<button type="button" class="md-primary" data-open="${asset.exercise}">Go to Question</button>`}`;
+  function openObservation(id) {
+    const asset = observations.assets.find(a=>a.id===id);
+    if(!asset)return;
+    utilityDialog.innerHTML = `<div class="md-utility-top"><span>${escapeHtml(asset.service)}</span><button type="button" class="md-utility-close" data-close-utility aria-label="Close Asset Card" autofocus>×</button></div>
+      <h2 id="md-utility-title">${escapeHtml(asset.title)}</h2><span class="md-evidence-status">${escapeHtml(asset.status)}</span>
+      <dl><dt>Visual Observation</dt><dd>${escapeHtml(asset.observation)}</dd><dt>Evidence to Verify</dt><dd>${escapeHtml(asset.verify)}</dd></dl>
+      <p class="md-example-note">Reference: ${escapeHtml(observations.reference)}. Visual review: ${escapeHtml(observations.reviewedDate)}. Capture date for that reference panorama has not been verified. This is not a field inventory.</p>`;
     utilityDialog.showModal();
   }
 
@@ -468,9 +366,9 @@ const stops = [
         <button type="button" class="md-secondary" data-try-again ${locked ? "disabled" : ""}>Try Again</button>
         <button type="button" class="md-primary" data-next>${Object.keys(state.answers).length === stops.length ? "View Inspection Summary" : "Next Unanswered Stop"}</button>
       </div>` : "";
-    return `<button type="button" class="md-back" data-view="${state.backTo}">${state.backTo === "realStreet" ? "← Back to Real Street View" : "← Overview"}</button>
+    return `<button type="button" class="md-back" data-view="${state.backTo}">${state.backTo === "realStreet" ? "← Back to Real Street View" : "← Back to Street Inspection"}</button>
       <h1 tabindex="-1">${escapeHtml(stop.id + " · " + stop.title)}</h1>
-      <p class="md-example-note">Site-inspired Hialeah exercise. Asset locations and utility ownership are illustrative, not verified site records.</p>
+      <p class="md-example-note">Illustrated reference exercise. This image is not a photograph of the selected street and does not confirm assets there.</p>
       <div class="md-grid">
         ${image(stop.photo, stop.alt, "Illustrated Training Example")}
         <div class="md-panel">
@@ -517,30 +415,35 @@ const stops = [
       <ul class="md-results">${results}</ul>
       <div class="md-actions">
         <button type="button" class="md-primary" data-view="realStreet">Back to Real Street View</button>
-        <button type="button" class="md-secondary" data-view="overview">Back to Overview</button>
+        <button type="button" class="md-secondary" data-view="overview">Utilities & Questions</button>
         <button type="button" class="md-primary" data-restart>Review Route</button>
       </div>`;
   }
 
   function render(focusSelector) {
     const stop = stops[state.active];
-    illustratedRoute?.dispose();
-    illustratedRoute = null;
-    const views = { overview, realStreet: realStreetView, stop: stopView, summary };
+    const views = { overview: realStreetView, realStreet: realStreetView, stop: stopView, summary };
     const realContent = root.querySelector("#md-real-content");
     const practiceContent = root.querySelector("#md-practice-content");
-    const isReal = state.view === "realStreet";
+    const isReal = ["realStreet", "overview"].includes(state.view);
     realContent.hidden = !isReal;
     practiceContent.hidden = isReal;
     const content = isReal ? realContent : practiceContent;
-    root.dataset.view = content.dataset.view = state.view;
+    root.dataset.view = content.dataset.view = isReal ? "realStreet" : state.view;
+    if(!isReal)root.classList.remove("md-focus");
     // Keep Google's iframe mounted: opening an exercise must not reset the route.
     if (!isReal || !content.firstElementChild) content.innerHTML = views[state.view](stop);
     if (isReal) content.querySelectorAll("[data-open]").forEach(button => {
       const task = stops[Number(button.dataset.open)];
       button.textContent = task.title + (task.id in state.answers ? " ✓" : "");
     });
-    if (state.view === "overview") illustratedRoute = window.mountIllustratedRoute(content.querySelector("#ir-route"), utilities, escapeHtml, routePose);
+    if (isReal) {
+      const open = state.view === "overview";
+      content.querySelector("#md-evidence-panel").hidden = !open;
+      content.querySelector("[data-panel-toggle]").setAttribute("aria-expanded",String(open));
+      content.querySelector("[data-expand-view]").setAttribute("aria-pressed",String(root.classList.contains("md-focus")));
+      content.querySelector("[data-expand-view]").textContent = root.classList.contains("md-focus") ? "Exit Expanded View" : "Expand Viewer";
+    }
     root.querySelector(".md-progress").textContent = `${Object.keys(state.answers).length} of ${stops.length} stops answered`;
     updateTrackingStatus();
     if (focusSelector) content.querySelector(focusSelector)?.focus();
@@ -579,8 +482,14 @@ const stops = [
     if ("open" in button.dataset) {
       if (utilityDialog.open) utilityDialog.close();
       openStop(Number(button.dataset.open));
-    } else if ("utility" in button.dataset) {
-      openUtility(button.dataset.utility);
+    } else if ("observation" in button.dataset) {
+      openObservation(button.dataset.observation);
+    } else if ("panelToggle" in button.dataset) {
+      state.view = state.view === "overview" ? "realStreet" : "overview";
+      render();
+    } else if ("expandView" in button.dataset) {
+      root.classList.toggle("md-focus");
+      render();
     } else if ("closeUtility" in button.dataset) {
       utilityDialog.close();
     } else if ("view" in button.dataset) {
@@ -654,6 +563,11 @@ const stops = [
     render(".md-feedback");
   });
 
+  document.addEventListener("keydown", event => {
+    if(event.key === "Escape" && root.classList.contains("md-focus") && !utilityDialog.open) {
+      root.classList.remove("md-focus");render();
+    }
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") tracker.save();
     else updateTrackingStatus();
