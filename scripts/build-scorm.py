@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build an offline-capable, single-SCO SCORM 1.2 package, with no external dependencies."""
+"""Build a single-SCO SCORM 1.2 package. Real Street View requires internet."""
 from pathlib import Path
 import argparse
 import xml.etree.ElementTree as ET
@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path, help="Destination .zip, outside the published site")
 args = parser.parse_args()
-files = [ROOT / name for name in ["index.html", "panorama.js", "photo-details.js", "tracking.js", "tracking-config.js", "SCORM_GUIDE.md"]]
+files = [ROOT / name for name in ["index.html", "site-location.js", "panorama.js", "photo-details.js", "tracking.js", "tracking-config.js", "SCORM_GUIDE.md"]]
 for folder in ["datos", "panoramas", "photos"]:
     files += sorted(p for p in (ROOT / folder).rglob("*") if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"})
 paths = [str(p.relative_to(ROOT)) for p in files]

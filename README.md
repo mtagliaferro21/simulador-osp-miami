@@ -2,6 +2,14 @@
 
 Static 360-degree teaching simulation with five viewpoints, interactive utility markers and inspection questions. Published through GitHub Pages.
 
+## Real location — E 21st Street, Hialeah
+
+The default entry is now the official Google Street View embed near the author-selected coordinates **25.8415426, -80.2650244**. The nearest inspected panorama is labeled **859 E 21st St, Hialeah**, captured **December 2022**, at 25.84149807558195, -80.26490696097365 (about 13 m away). The embed code was obtained from Maps' Share > Embed a map on 2026-11-30. See `site-location.js` for provenance and the exact viewer URL. Google serves the imagery with its controls and attribution; no Google imagery is downloaded into this repository or the SCORM ZIP.
+
+Users can rotate, zoom and move with the embedded Street View controls. Return to Start restores the initial panorama. Internet and access to Google Maps are required; the external link is available if a course environment blocks embedded Maps. Navigation is Google's connected panorama network and is not restricted by this application to a single block. The chosen route instruction is to follow E 21st Street.
+
+Existing generated scenes remain under **Illustrated Exercises**, clearly labeled. Their assets and the four practice questions are not a verified inventory of this real location. Custom hotspot placement inside Google's cross-origin embed is not supported; a Maps JavaScript API integration or licensed/local 360-degree imagery would be needed to implement verified custom on-panorama markers. The question identifiers and answer key remain unchanged, preserving the existing tracking revision.
+
 ## Image rendering
 
 The complete panoramas remain available as the background. Twenty-one independently projected detail images improve the street, curbside assets and overhead pole views. They retain their native 1774 × 887 samples instead of being enlarged and resampled into a single panorama. `photo-details.js` records their original camera poses; both WebGL and the software fallback project them with bilinear sampling and feathered boundaries.

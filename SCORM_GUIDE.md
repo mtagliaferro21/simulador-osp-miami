@@ -1,5 +1,13 @@
 # Fiberlog OSP — Registro de respuestas en TalentLMS
 
+## Ubicación real incorporada — 30 de noviembre de 2026
+
+La entrada abre Google Street View en E 21st Street, Hialeah, cerca del punto seleccionado **25.8415426, -80.2650244**. El panorama de inicio corresponde a la captura de diciembre de 2022 identificada por Google como 859 E 21st St, aproximadamente 13 m del punto. Se puede girar, ampliar y avanzar con los controles de Google. **Return to Start** vuelve al inicio.
+
+Esta vista requiere internet y que el entorno permita insertar Google Maps. Si no carga, **Open in Google Maps** abre la misma ubicación en otra pestaña. El ZIP contiene las escenas ilustradas y preguntas; las imágenes reales de Google se cargan desde su visor oficial y no se distribuyen dentro del paquete.
+
+Las cuatro preguntas conservan su contenido e identificadores. Se presentan explícitamente como ejemplos ilustrativos, sin atribuir sus utilidades a E 21st Street. Los botones de preguntas abren ejercicios separados; no son marcadores georreferenciados sobre las utilidades de Google. La navegación nativa puede salir de la cuadra si el participante sigue otros enlaces del panorama.
+
 ## Configuración de esta versión
 
 - Cuatro preguntas de inspección; interfaz en inglés técnico.
