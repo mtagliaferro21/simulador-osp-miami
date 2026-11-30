@@ -361,7 +361,8 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
     status.dataset.error = String(!!t.error);
     const message = t.error || (t.readonly ? "Modo de revisión · Resultados de solo lectura." : t.finished ? "Sesión de seguimiento cerrada. Abre nuevamente la actividad desde el curso para continuar." : t.mode === "lms" ?
       "Seguimiento de TalentLMS activo · " + (t.saved ? "Resultados guardados." : "Listo para registrar respuestas.") :
-      "Práctica anónima · Los resultados permanecen en esta pestaña si el almacenamiento está disponible. Abre la actividad SCORM en TalentLMS para reportarlos al instructor.");
+      "");
+    status.hidden = !message;
     status.innerHTML = escapeHtml(message) + (t.error && !t.blocked ? '<button type="button" data-retry-save>Reintentar guardado</button>' : "");
   }
 
