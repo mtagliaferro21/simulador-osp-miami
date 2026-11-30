@@ -109,8 +109,8 @@ El visor reutiliza un contexto gráfico y las imágenes decodificadas, precarga 
 
 La interfaz de escritorio presenta el visor a la izquierda y el panel de controles
  a la derecha, tanto en Fielding como en la referencia real. Navegación, zoom,
-cámara, álbum, activos, preguntas y resultados se agrupan en el panel. El directorio
-puede desplazarse dentro del panel sin mover el visor. En pantallas estrechas el
+cámara, álbum, activos, preguntas y resultados se agrupan en el panel. El panel completo puede
+desplazarse sin mover el visor; sus secciones no se comprimen ni recortan los botones. En pantallas estrechas el
 panel se coloca debajo para conservar controles legibles.
 
 El visor aislado recibe únicamente comandos de navegación admitidos por
