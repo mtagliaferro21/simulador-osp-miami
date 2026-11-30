@@ -143,12 +143,25 @@ body { margin: 0; }
 .md-site-questions button{min-height:38px;padding:6px 10px;font-size:.82rem}
 .md-example-note{padding:8px 12px;border-radius:8px;background:#e8f1f7;color:#315169;font-size:.85rem}
 @media(max-width:540px){.md-simulator[data-view="realStreet"]{height:auto;min-height:100dvh}.md-real-viewer{height:52dvh;flex:none;min-height:300px}}
+
+/* Site-inspired photographs remain rectilinear; real 360 navigation is in Google Street View. */
+.md-training-overview{max-width:1120px;margin:14px auto}
+.md-training-overview .md-utility-pin{min-width:32px;height:32px;padding:0 5px;font-size:.7rem!important}
+.md-content[data-view="overview"]{padding-top:20px}
+.md-content[data-view="overview"] .md-utility-links{margin-bottom:12px}
+.md-content[data-view="overview"] h2{text-align:center;font-size:1.1rem}
+.md-street-world{width:min(100cqw,177.683cqh);aspect-ratio:1672/941}
+.md-street-world>img{object-fit:contain}
+.md-street-camera{min-height:220px;flex:1 0 220px;max-height:680px}
+.md-utility-dialog .md-viewer{margin:10px 0 14px}
+.md-utility-dialog{max-width:780px;width:calc(100% - 32px);max-height:90dvh;overflow:auto}
+@media(max-width:540px){.md-training-overview .md-utility-pin{min-width:26px;height:26px;font-size:.6rem!important}.md-training-overview figcaption{font-size:.6rem;bottom:4px;left:4px;max-width:90%}.md-street-camera{min-height:240px}.md-street-caption{font-size:.6rem}.md-content[data-view="overview"]{padding:14px 10px}}
 </style>
 <script src="./site-location.js?v=20261130-hialeah" defer></script>
 <script src="./tracking-config.js?v=20261127-tracking" defer></script>
 <script src="./tracking.js?v=20261127-tracking" defer></script>
-<script src="./photo-details.js?v=20261127-photo" defer></script>
-<script src="./panorama.js?v=20261127-photo" defer></script>
+
+
 </head>
 <body>
 <main id="recorrido" class="md-simulator">
@@ -181,11 +194,11 @@ window.addEventListener("DOMContentLoaded", startSimulator);
 function startSimulator() {
 // Edita las preguntas, opciones y explicaciones en este bloque.
 const brand = "./datos/fiberlog.png";
-const street = "./photos/overview.webp";
+const street = "./photos/hialeah/overview.webp";
 
 const stops = [
   {
-    id: "DR-01", title: "Storm Drain Inlet", photo: "./datos/foto-3-hq.webp",
+    id: "DR-01", title: "Storm Drain Inlet", photo: "./photos/hialeah/drain.webp",
     alt: "Storm drain grate flush with the gutter next to the curb.",
     observation: "The grate next to the curb identifies a visible stormwater inlet.",
     question: "What information is needed to assess an underground crossing near this inlet?",
@@ -195,7 +208,7 @@ const stops = [
     action: "Request stormwater drawings and verify the crossing.",
   },
   {
-    id: "HH-01", title: "Potential Handhole", photo: "./datos/foto-4-hq.webp",
+    id: "HH-01", title: "Potential Handhole", photo: "./photos/hialeah/handhole.webp",
     alt: "Closed rectangular access cover flush with the grass verge.",
     observation: "A rectangular access cover is visible, with no legible identification.",
     question: "How should this structure be recorded in the preliminary asset inventory?",
@@ -205,7 +218,7 @@ const stops = [
     action: "Review the operator’s asset inventory and drawings.",
   },
   {
-    id: "TR-01", title: "Tree", photo: "./datos/foto-5-hq.webp",
+    id: "TR-01", title: "Tree", photo: "./photos/hialeah/tree.webp",
     alt: "Tree with visible trunk and canopy in the verge between the sidewalk and roadway.",
     observation: "The tree trunk is in the grass verge next to the sidewalk.",
     question: "What should you verify before laying out an excavation next to the tree?",
@@ -215,7 +228,7 @@ const stops = [
     action: "Confirm the tree protection zone and review the work envelope.",
   },
   {
-    id: "LT-01", title: "Streetlight Pole", photo: "./datos/foto-6-hq.webp",
+    id: "LT-01", title: "Streetlight Pole", photo: "./photos/hialeah/tree.webp",
     alt: "Streetlight pole with a visible base, curved mast arm, and luminaire.",
     observation: "The pole base, mast arm, and luminaire are visible.",
     question: "What evidence is needed before considering this pole for an OSP attachment?",
@@ -287,26 +300,39 @@ const stops = [
     },
   });
 
-  // Camera positions and marker coordinates as percentages of each image.
+  // All positions below belong to generated, site-inspired training images.
+  Object.assign(utilities, {
+    fiber: {title:"Lashed Fiber-Optic Cable",service:"Telco · AE",mark:"FIBER",color:"#146052",photo:"fiber",
+      visible:"The lower communications cable is supported on a messenger strand. In this exercise it represents aerial fiber; the upper crossarm carries Power conductors.",
+      evidence:"Cable appearance alone does not confirm fiber or ownership. Verify cable tags, operator records, attachment heights and applicable clearance requirements."},
+    splice: {title:"Fiber Splice Closure",service:"Telco · AE",mark:"SPLICE",color:"#146052",photo:"fiber",
+      visible:"A sealed black closure is attached beside the pole in the communications space. It houses fiber splices in this illustrative exercise.",
+      evidence:"Verify the closure ID, operator, splice records and cable routing. A visible closure does not establish spare capacity or permission to connect."},
+    slack: {title:"Fiber Slack Storage",service:"Telco · AE",mark:"SLACK",color:"#146052",photo:"fiber",
+      visible:"An organized loop stores additional cable length near the splice closure.",
+      evidence:"Verify the operator's slack-storage hardware, minimum bend radius and support requirements. Do not estimate usable spare fiber from a photograph."},
+    riser: {title:"AE-to-UG Riser",service:"Telco · AE / UG",mark:"RISER",color:"#146052",photo:"handhole",
+      visible:"A protective conduit runs down the wood pole and enters the ground beside a closed access structure. The buried route is not visible.",
+      evidence:"Verify cable continuity, conduit route, handhole connection and depth in records or authorized field verification. Proximity alone does not prove connectivity."},
+    meter: {title:"Water Meter Box",service:"Water · UG Access",mark:"WATER",color:"#075985",
+      visible:"A small rectangular box in the left verge represents water-meter access in this exercise.",
+      evidence:"Verify the cover markings, asset ID and water service records. The illustration does not establish the buried service alignment or depth."},
+    tree: {title:"Tree",service:"Site Feature · Vegetation",mark:"TREE",color:"#476b43",photo:"tree",exercise:2,
+      visible:"A tree stands beside the sidewalk and grass verge.",
+      evidence:"Verify tree protection requirements, access and the excavation work envelope before planning underground construction."}
+  });
+  utilities.drain.photo="drain";
+  utilities.cover.photo="handhole";
+  utilities.light.photo="tree";
+  utilities.distribution.photo="fiber";
   const viewpoints = [
-    { photo: street, name: "Main Street", alt: "Start of the main street next to the storm drain inlet, access cover, and streetlight pole.",
-      assets: [["drain", 44, 86], ["cover", 71, 82], ["light", 38, 43]] },
-    { photo: "./datos/vista-media-hq.webp", name: "Main Street", alt: "Midblock view on the main street next to the streetlight pole.",
-      assets: [["light", 79, 83]] },
-    { photo: "./datos/vista-continua-hq.webp", name: "Main Street", alt: "A continuous residential street with sidewalks and trees on both sides.", assets: [] },
-    { photo: "./datos/vista-lateral-hq.webp", name: "Residential Block", alt: "Residential block with a fire hydrant, sanitary sewer manhole, transformer, and telco pedestal.",
-      assets: [["hydrant", 19.3, 51.7], ["sewer", 47.8, 73.5], ["transformer", 70.8, 45.4], ["telecom", 80.5, 56.1]] },
-    { photo: "./datos/utility-block-preview-hq.webp", name: "Utility Block", alt: "Residential block with a curbside drain grate, a round roadway cover, a power distribution pole, and a Telco handhole.",
-      initialLookX: -38, initialLookY: -22,
-      assets: [["grate", 18.33, 82.07], ["roundCover", 44.16, 75.61], ["distribution", 72.11, 25.04], ["telcoCover", 86.96, 77.26]] },
-  ];
-  const panoramas = ["principal-hq", "tramo-hq", "main-street-continuation", "lateral-hq", "utility-block-single"];
-  const panoramaAssets = [
-    [["drain", 73, 77], ["cover", 80.5, 72], ["light", 58.6, 45]],
-    [["light", 73.7, 64.3]],
-    [],
-    [["hydrant", 26.8, 74.2], ["sewer", 49.1, 76.7], ["transformer", 66.7, 64.4], ["telecom", 74.5, 74.2]],
-    [["grate", 31.2, 70.4], ["roundCover", 43.9, 80.5], ["distribution", 61.2, 46.5], ["telcoCover", 69.2, 66.8]],
+    {photo:street,name:"E 21st Street · UG & AE Recreation",alt:"Site-inspired Hialeah street with surface utility access and aerial fiber components.",
+      assets:[["drain",16,93],["cover",87,81],["hydrant",15,73],["meter",10,84],["sewer",36,91],["light",22,47],["distribution",77,12],["fiber",64,38],["splice",84,30],["slack",91,36],["riser",79,66],["tree",5,43]]},
+    {photo:"./photos/hialeah/fiber.webp",name:"AE · Fiber Cable, Splice & Slack",alt:"Close-up of fiber cable, splice closure and slack below power conductors.",
+      assets:[["fiber",24,61],["splice",57,55],["slack",81,69],["distribution",43,16],["riser",40,76]]},
+    {photo:"./photos/hialeah/handhole.webp",name:"AE / UG · Riser & Access Structure",alt:"Pole riser enters the ground beside a closed rectangular access cover.",assets:[["riser",32,56],["cover",65,79]]},
+    {photo:"./photos/hialeah/drain.webp",name:"UG · Stormwater Surface Access",alt:"Close-up of a storm inlet and water meter box.",assets:[["drain",47,74],["meter",71,20]]},
+    {photo:"./photos/hialeah/tree.webp",name:"Site Features · Tree & Streetlight",alt:"Tree and streetlight beside the sidewalk in the recreated Hialeah streetscape.",assets:[["tree",44,65],["light",70,49]]}
   ];
   let panorama;
   const minZoom = .9;
@@ -353,31 +379,19 @@ const stops = [
       </div>
       <p class="md-site-note">Starting panorama: ${escapeHtml(site.panoramaLabel)} · ${escapeHtml(site.captureDate)}. Capture position is approximately 13 m from the selected point. Internet connection required.</p>
       <div class="md-site-questions" role="group" aria-label="Illustrated practice questions">${tasks}</div>
-      <p class="md-site-note">Practice questions use illustrated examples. Their asset locations, utility type and ownership have not been verified for this street.</p>`;
+      <p class="md-site-note">Practice uses a Hialeah-inspired recreation with UG access points and AE fiber components. Added assets are not a verified inventory of this street.</p>`;
   }
 
   function overview() {
-    const pins = stops.map((stop, index) =>
-      `<button type="button" class="md-pin md-pin-${index}" data-open="${index}"
-        aria-label="${escapeHtml("Open " + stop.id + " · " + stop.title)}">${index + 1}</button>`).join("");
-    const menu = stops.map((stop, index) => `
-      <button type="button" class="md-stop-link" data-open="${index}">
-        <span class="md-stop-name"><span class="md-stop-number" aria-hidden="true">${index + 1}</span>
-          <span>${escapeHtml(stop.id + " · " + stop.title)}</span></span>
-        ${stop.id in state.answers ? '<span class="md-status">Completed</span>' : ""}
-      </button>`).join("");
-    return `<h1 tabindex="-1">Illustrated Inspection Exercises</h1>
-      <p>Practice with generated examples. These scenes are separate from the real E 21st Street imagery.</p>
-      <div class="md-grid">
-        ${image(street, "Illustrated residential street with a storm drain inlet, access cover, tree, and streetlight pole.", "Generated Training Scene", pins)}
-        <div class="md-panel md-stops">
-          <button type="button" class="md-primary" data-view="realStreet">Real Street View · Hialeah</button>
-          <button type="button" class="md-secondary" data-view="street">Explore Illustrated Scenes</button>
-          <h2>Inspection Stops</h2>
-          ${menu}
-          ${summaryButton()}
-        </div>
-      </div>`;
+    const pins = viewpoints[0].assets.map(([id,x,y],i) => `<button type="button" class="md-utility-pin" style="left:${x}%;top:${y}%;--utility-color:${utilities[id].color}" data-utility="${id}" aria-label="${escapeHtml(utilities[id].title)}">${i+1}</button>`).join("");
+    const links = viewpoints[0].assets.map(([id],i) => `<button class="md-utility-link" style="--utility-color:${utilities[id].color}" type="button" data-utility="${id}">${i+1} · ${escapeHtml(utilities[id].title)}</button>`).join("");
+    return `<h1 tabindex="-1">E 21st Street · UG & AE Practice</h1>
+      <p>Site-inspired recreation near 25.8415426, -80.2650244 · Hialeah</p>
+      <div class="md-site-tools"><button class="md-primary" type="button" data-view="street">Explore Assets & Close-ups</button><button class="md-secondary" type="button" data-view="realStreet">Real Street View</button>${summaryButton()}</div>
+      <div class="md-training-overview">${image(street,viewpoints[0].alt,"Illustrative recreation · Added assets are not a verified site inventory",pins)}</div>
+      <div class="md-utility-links" aria-label="Illustrated utilities">${links}</div>
+      <p class="md-example-note">AE = aerial · UG = underground. UG systems are represented by surface access points; buried routes and connections require verification. Fiber components are illustrative additions, not confirmed assets on this street.</p>
+      <h2>Inspection Questions</h2><div class="md-site-questions">${stops.map((stop,i)=>`<button class="md-secondary" type="button" data-open="${i}">${escapeHtml(stop.title)}${stop.id in state.answers ? " ✓" : ""}</button>`).join("")}</div>`;
   }
 
   function streetView() {
@@ -389,12 +403,6 @@ const stops = [
       return `<button type="button" class="md-utility-pin" style="left:${x}%;top:${y}%;--utility-color:${asset.color}"
         data-utility="${id}" aria-label="${escapeHtml("Identify " + asset.title)}">${asset.mark}</button>`;
     }).join("");
-    const panoramaPins = panoramaAssets[state.viewpoint].map(([id, x, y]) => {
-      const asset = utilities[id];
-      return `<button type="button" class="md-utility-pin" style="--utility-color:${asset.color}"
-        data-utility="${id}" data-photo-x="${x}" data-photo-y="${y}"
-        aria-label="${escapeHtml("Identify " + asset.title)}" hidden>${asset.mark}</button>`;
-    }).join("");
     const utilityLinks = current.assets.map(([id]) => {
       const asset = utilities[id];
       return `<button type="button" class="md-utility-link" style="--utility-color:${asset.color}"
@@ -402,27 +410,22 @@ const stops = [
     }).join("");
     const activities = stops.map((stop, index) => `
       <button class="md-secondary" type="button" data-open="${index}">${escapeHtml(stop.title)}${stop.id in state.answers ? " ✓" : ""}</button>`).join("");
-    return `<div class="md-street-head"><h1 tabindex="-1">Illustrated 360° Practice</h1>
+    return `<div class="md-street-head"><h1 tabindex="-1">Hialeah · Illustrated Asset Inspection</h1>
       <button class="md-secondary" type="button" data-view="overview">Overview</button></div>
-      <p id="md-street-guide">Generated training scenes. Drag to look around, scroll to zoom and select markers to inspect example utilities.</p>
+      <p id="md-street-guide">Site-inspired close-ups. Scroll to zoom, drag to pan and select an asset. Use Previous / Next to inspect details.</p>
       <div class="md-street-layout">
         <div class="md-street-camera" data-point="${state.viewpoint}" tabindex="0" role="group" aria-label="Route Viewer" aria-describedby="md-street-guide md-street-point">
           <div class="md-street-world"><img draggable="false" src="${current.photo}" alt="${escapeHtml(current.alt)}">${pins}</div>
-          <div class="md-pano-layer" hidden>
-            <canvas role="img" aria-label="${escapeHtml("360-degree panorama. " + current.alt)}"></canvas>${panoramaPins}
-          </div>
-          ${last ? "" : `<button class="md-street-arrow" type="button" data-move="1"
-            aria-label="Advance Along Street">↑</button>`}
-          <div class="md-zoom" role="group" aria-label="Panorama Zoom">
+          <div class="md-zoom" role="group" aria-label="Image Zoom">
             <button type="button" data-zoom-step="-1" aria-label="Zoom Out">−</button>
             <output aria-label="Zoom Level" aria-live="off"></output>
             <button type="button" data-zoom-step="1" aria-label="Zoom In">+</button>
           </div>
-          <span class="md-street-caption">Training Simulation</span>
+          <span class="md-street-caption">Illustrative recreation · UG & AE</span>
         </div>
         <div class="md-street-bar">
           <button class="md-secondary" type="button" data-move="-1" ${first ? "disabled" : ""}>← Previous</button>
-          <span class="md-street-index" id="md-street-point" role="status">Viewpoint ${state.viewpoint + 1} of ${viewpoints.length} · ${escapeHtml(current.name)}</span>
+          <span class="md-street-index" id="md-street-point" role="status">Detail ${state.viewpoint + 1} of ${viewpoints.length} · ${escapeHtml(current.name)}</span>
           <button class="md-secondary" type="button" data-move="1" ${last ? "disabled" : ""}>Next →</button>
           <button class="md-secondary" type="button" data-center>Reset View</button>
         </div>
@@ -446,6 +449,7 @@ const stops = [
       <span class="md-utility-badge" style="--utility-color:${asset.color}">${escapeHtml(asset.service)}</span>
       <button type="button" class="md-utility-close" data-close-utility aria-label="Close Asset Card" autofocus>×</button>
       </div><h2 id="md-utility-title">${escapeHtml(asset.title)}</h2>
+      ${asset.photo ? image("./photos/hialeah/"+asset.photo+".webp",asset.title+" in the site-inspired recreation","Illustrative detail · Hialeah") : ""}
       <dl><dt>Visual Observation</dt><dd>${escapeHtml(asset.visible)}</dd>
       <dt>Evidence to Verify</dt><dd>${escapeHtml(asset.evidence)}</dd></dl>
       ${asset.exercise === undefined ? "" : `<button type="button" class="md-primary" data-open="${asset.exercise}">Go to Question</button>`}`;
@@ -533,7 +537,7 @@ const stops = [
       </div>` : "";
     return `<button type="button" class="md-back" data-view="${state.backTo}">${state.backTo === "realStreet" ? "← Back to Real Street View" : state.backTo === "street" ? "← Back to Illustrated View" : "← Overview"}</button>
       <h1 tabindex="-1">${escapeHtml(stop.id + " · " + stop.title)}</h1>
-      <p class="md-example-note">Illustrated practice example. This asset has not been located or verified on E 21st Street.</p>
+      <p class="md-example-note">Site-inspired Hialeah exercise. Asset locations and utility ownership are illustrative, not verified site records.</p>
       <div class="md-grid">
         ${image(stop.photo, stop.alt, "Illustrated Training Example")}
         <div class="md-panel">
@@ -585,32 +589,6 @@ const stops = [
       </div>`;
   }
 
-  function mountPanorama() {
-    const camera = root.querySelector(".md-street-camera");
-    const layer = camera.querySelector(".md-pano-layer");
-    const world = camera.querySelector(".md-street-world");
-    const caption = camera.querySelector(".md-street-caption");
-    const onReady = ready => {
-      layer.hidden = !ready;
-      world.hidden = ready;
-      caption.textContent = ready ? "360° Panorama · Training Simulation" : "Fallback View · Training Simulation";
-      if (!ready) {
-        panorama?.dispose();
-        panorama = null;
-        setZoom(state.zoom, 0, 0);
-      }
-    };
-    try {
-      panorama = window.createStreetPanorama?.(layer.querySelector("canvas"),
-        Array.from(layer.querySelectorAll("[data-photo-x]")),
-        `./panoramas/${panoramas[state.viewpoint]}.webp`, onReady,
-        window.streetPhotoDetails?.[state.viewpoint] ?? []);
-    } catch (error) {
-      console.warn("Panoramic viewer unavailable", error);
-    }
-    if (!panorama) onReady(false);
-  }
-
   function render(focusSelector) {
     panorama?.dispose();
     panorama = null;
@@ -622,7 +600,6 @@ const stops = [
     root.querySelector(".md-progress").textContent = `${Object.keys(state.answers).length} of ${stops.length} stops answered`;
     updateTrackingStatus();
     if (state.view === "street") {
-      mountPanorama();
       updateZoomControls(root.querySelector(".md-street-camera"));
       setLook(state.lookX, state.lookY);
     }
@@ -653,12 +630,7 @@ const stops = [
     state.selected = null;
     state.retrying = false;
     state.questionStarted = Date.now();
-    if (state.backTo === "realStreet" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      navigate("stop");
-      return;
-    }
-    navigate("descent");
-    transitionTimer = setTimeout(() => navigate("stop"), 850);
+    navigate("stop");
   }
 
   root.querySelector(".md-header img").src = brand;

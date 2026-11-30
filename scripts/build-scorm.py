@@ -9,9 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path, help="Destination .zip, outside the published site")
 args = parser.parse_args()
-files = [ROOT / name for name in ["index.html", "site-location.js", "panorama.js", "photo-details.js", "tracking.js", "tracking-config.js", "SCORM_GUIDE.md"]]
-for folder in ["datos", "panoramas", "photos"]:
-    files += sorted(p for p in (ROOT / folder).rglob("*") if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"})
+files = [ROOT / name for name in ["index.html", "site-location.js", "tracking.js", "tracking-config.js", "SCORM_GUIDE.md"]]
+files.append(ROOT / "datos/fiberlog.png")
+files += sorted((ROOT / "photos/hialeah").glob("*.webp"))
 paths = [str(p.relative_to(ROOT)) for p in files]
 ns = "http://www.imsproject.org/xsd/imscp_rootv1p1p2"
 adl = "http://www.adlnet.org/xsd/adlcp_rootv1p2"

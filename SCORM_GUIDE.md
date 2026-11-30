@@ -79,3 +79,9 @@ El ZIP contiene las imágenes y scripts. No necesita claves, bases de datos exte
 
 - https://help.talentlms.com/hc/en-us/articles/9652241996188-How-to-get-reports-on-individual-questions-in-SCORM-1-2-activities-in-TalentLMS
 - https://help.talentlms.com/hc/en-us/articles/9652244276892-How-to-generate-reports-on-your-SCORM-xAPI-and-cmi5-content
+
+### Actualización de los ejercicios UG y AE (30-11-2026)
+
+La práctica ilustrativa ahora utiliza una recreación del entorno de Hialeah, cerca de las coordenadas seleccionadas. Incluye fibra AE (cable, splice closure, slack storage), riser AE–UG, handhole y accesos a Water, Sanitary Sewer y Stormwater. Son componentes didácticos añadidos; no constituyen un inventario verificado de E 21st Street. Las cinco imágenes mantienen su resolución nativa y se pueden inspeccionar con zoom, sin proyección esférica artificial. Street View real sigue disponible por separado.
+
+Se mantienen las cuatro preguntas y sus identificadores para conservar la compatibilidad de los registros. Las fichas nuevas de fibra no agregan preguntas calificadas. Reemplace el ZIP de la unidad por esta versión; actualizar GitHub no reemplaza automáticamente el paquete cargado en TalentLMS. El paquete ahora incluye únicamente las imágenes activas.

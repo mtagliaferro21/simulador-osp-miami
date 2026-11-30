@@ -31,3 +31,11 @@ Build the TalentLMS package with `python3 scripts/build-scorm.py ../deliverables
 The single-SCO package requires an LMS API and obtains learner identity from it. It commits after each answer, stores compact cumulative state in suspend_data, and appends a unique choice interaction for every submission. Twelve zero-weight neutral numeric interactions provide per-question counters. First-answer score is reported as raw score; completion requires all four questions to be answered at least once. This is unlimited practice, with no pass/fail threshold. LMS review/browse is read-only. Pending save retries reuse existing interaction indices. No learner records or credentials are published in this repository.
 
 Run `node --test tests/tracking.test.cjs tests/panorama.test.cjs`. Tracking tests cover retries, failed commits/partial writes, resume, review mode, scores, completion, concurrent-tab detection, CSV escaping, and the SCORM 1.2 suspend-data budget. The native TalentLMS report layout must still be tested in the target portal. SCORM ZIP updates require re-uploading the package; they do not inherit GitHub Pages deployments.
+
+## Hialeah illustrated UG / AE exercise — 2026-11-30
+
+The real E 21st Street panorama remains the entry point. Illustrated Exercises now uses a generated recreation inspired by the supplied Hialeah reference near 25.8415426, -80.2650244. It is not a surveyed asset inventory or a Google photograph. Added fiber hardware and utility classifications must not be interpreted as verified conditions at that coordinate.
+
+Five losslessly encoded WebP images (1672 × 941, no upscaling) show the overall street, aerial fiber detail, pole riser/access structure, storm inlet and tree/streetlight. Interactive cards cover Water, Sanitary Sewer, Stormwater, Power, Telco, fiber splice closure, slack storage and AE-to-UG transition. Underground routes are not drawn as visible or confirmed. Image inspection uses a rectilinear pan/zoom viewer; genuine 360° navigation stays in the real Street View tab.
+
+The four graded question IDs, answer choices and scoring remain unchanged. The new asset cards are explanatory, not additional graded questions. The SCORM builder includes only active assets, reducing download size; legacy panorama assets remain in the repository but are not used by the current exercise.
