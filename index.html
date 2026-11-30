@@ -162,7 +162,34 @@ body { margin: 0; }
 .md-mouse-guide{display:flex;justify-content:center;gap:8px 18px;flex-wrap:wrap;font-size:.8rem;color:#315169;margin:0;padding:0;list-style:none}
 .md-zoom-note{text-align:center;font-size:.75rem;color:#315169;min-height:1.4em}
 @media(max-width:540px){.md-training-overview .md-utility-pin{min-width:26px;height:26px;font-size:.6rem!important}.md-training-overview figcaption{font-size:.6rem;bottom:4px;left:4px;max-width:90%}.md-street-camera{min-height:240px}.md-street-caption{font-size:.6rem}.md-content[data-view="overview"]{padding:14px 10px}}
+
+/* Illustrated spherical route: controls stay directly below the viewport. */
+.md-content[data-view="overview"]{max-width:1240px;padding:14px 20px}
+.md-content[data-view="overview"]>h1{font-size:clamp(1.4rem,2.6vw,2rem);margin-bottom:6px}
+.md-content[data-view="overview"]>p{margin-bottom:8px}
+.ir-camera{position:relative;isolation:isolate;overflow:hidden;background:#15334b;border-radius:14px;width:100%;max-width:960px;margin:auto;height:clamp(240px,calc(100dvh - 420px),430px);touch-action:none;cursor:grab;user-select:none}
+.ir-camera:active{cursor:grabbing}
+.ir-camera:focus-visible{outline:3px solid #087da6;outline-offset:3px}
+.ir-camera>canvas{display:block;width:100%;height:100%}
+.ir-anchors{position:absolute;inset:0;pointer-events:none}
+.ir-anchors button{pointer-events:auto;z-index:2;min-width:36px;height:36px;font-size:.8rem!important}
+.ir-anchors [hidden],.ir-loading[hidden]{display:none!important}
+.ir-anchors .ir-road-arrow{position:absolute;transform:translate(-50%,-50%);border:2px solid white;background:#0b2545;color:white;border-radius:50%;width:48px!important;height:44px!important;font-size:1.3rem!important;box-shadow:0 2px 8px #0006}
+.ir-zoom{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:8px;background:#0b2545;color:white;padding:4px;border-radius:10px;z-index:3}
+.ir-zoom button{width:36px;height:36px;border:0;border-radius:7px;background:white;color:#0b2545;font-size:1.2rem!important}
+.ir-zoom button:disabled{opacity:.55}
+.ir-zoom output{min-width:44px;text-align:center;font-size:.8rem}
+.ir-caption{position:absolute;bottom:8px;left:8px;background:#0b2545e8;color:white;border-radius:5px;padding:4px 8px;font-size:.7rem;pointer-events:none}
+.ir-loading{position:absolute;inset:0;display:grid;place-content:center;background:#15334b;color:white;z-index:4;text-align:center}
+.ir-navigation{margin-top:8px}.ir-focus{margin-top:6px}
+#ir-help{text-align:center;font-size:.85rem;line-height:1.4}
+.ir-details{margin:10px auto;max-width:1120px}.ir-details>summary{cursor:pointer;text-align:center;font-weight:700;padding:8px;border:1px solid #b9cddd;border-radius:8px}
+.ir-details .md-utility-links{margin:10px 0}
+@media(max-width:540px){.md-content[data-view="overview"]{padding:10px}.ir-camera{height:320px}.ir-caption{font-size:.6rem}.ir-anchors button{min-width:32px;height:32px}.ir-navigation{gap:5px}}
+
 </style>
+<script src="./panorama.js?v=20261130-illustrated360" defer></script>
+<script src="./illustrated-route.js?v=20261130-illustrated360" defer></script>
 <script src="./site-location.js?v=20261130-hialeah" defer></script>
 <script src="./tracking-config.js?v=20261127-tracking" defer></script>
 <script src="./tracking.js?v=20261127-tracking" defer></script>
@@ -345,7 +372,7 @@ const stops = [
   const site = window.OSP_SITE_LOCATION;
   const resumed = tracker.snapshot();
   const state = {
-    view: "realStreet", active: 0, selected: null,
+    view: new URLSearchParams(location.search).get("view") === "practice" ? "overview" : "realStreet", active: 0, selected: null,
     answers: Object.fromEntries(stops.flatMap((stop, i) => resumed.rows[i].n ? [[stop.id, resumed.rows[i].last]] : [])),
     retrying: false, questionStarted: Date.now(),
     backTo: "realStreet",
@@ -353,6 +380,8 @@ const stops = [
   const root = document.querySelector("#recorrido");
   const utilityDialog = root.querySelector(".md-utility-dialog");
   let transitionTimer;
+  let illustratedRoute;
+  const routePose = {index:0,x:58,y:-12,zoom:1};
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, character =>
@@ -393,15 +422,17 @@ const stops = [
   }
 
   function overview() {
-    const pins = viewpoints[0].assets.map(([id,x,y],i) => `<button type="button" class="md-utility-pin" style="left:${x}%;top:${y}%;--utility-color:${utilities[id].color}" data-utility="${id}" aria-label="${escapeHtml(utilities[id].title)}">${i+1}</button>`).join("");
     const links = viewpoints[0].assets.map(([id],i) => `<button class="md-utility-link" style="--utility-color:${utilities[id].color}" type="button" data-utility="${id}">${i+1} · ${escapeHtml(utilities[id].title)}</button>`).join("");
     return `<h1 tabindex="-1">E 21st Street · UG & AE Practice</h1>
-      <p>Site-inspired recreation near 25.8415426, -80.2650244 · Hialeah</p>
+      <p>360° illustrated recreation · Hialeah · 25.8415426, -80.2650244</p>
       ${routeModes("overview")}
-      <div class="md-training-overview">${image(street,viewpoints[0].alt,"Illustrative recreation · Added assets are not a verified site inventory",pins)}</div>
+      <p id="ir-help">Drag to look around · Click street arrows or Previous / Next to move · Mouse wheel or + / − to zoom</p>
+      <div id="ir-route"></div>
+      <details class="ir-details"><summary>Asset Directory & Inspection Questions</summary>
       <div class="md-utility-links" aria-label="Illustrated utilities">${links}</div>
-      <p class="md-example-note">AE = aerial · UG = underground. UG systems are represented by surface access points; buried routes and connections require verification. Fiber components are illustrative additions, not confirmed assets on this street.</p>
-      <h2>Inspection Questions</h2><div class="md-site-questions">${stops.map((stop,i)=>`<button class="md-secondary" type="button" data-open="${i}">${escapeHtml(stop.title)}${stop.id in state.answers ? " ✓" : ""}</button>`).join("")}</div>`;
+      <div class="md-site-questions">${stops.map((stop,i)=>`<button class="md-secondary" type="button" data-open="${i}">${escapeHtml(stop.title)}${stop.id in state.answers ? " ✓" : ""}</button>`).join("")}</div>
+      <p class="md-example-note">AE = aerial · UG = underground. Generated viewpoints illustrate the same street; geometry may vary between views. Added assets are not a verified site inventory. Buried routes and connections require verification.</p>
+      <p class="md-example-note">Zoom is limited to 90–120%. Native panoramas: 1774 × 887 pixels. Use asset cards for larger detail illustrations. Keyboard: arrow keys to look, W / S to move, + / − to zoom.</p></details>`;
   }
 
   function openUtility(id) {
@@ -493,6 +524,8 @@ const stops = [
 
   function render(focusSelector) {
     const stop = stops[state.active];
+    illustratedRoute?.dispose();
+    illustratedRoute = null;
     const views = { overview, realStreet: realStreetView, stop: stopView, summary };
     const realContent = root.querySelector("#md-real-content");
     const practiceContent = root.querySelector("#md-practice-content");
@@ -507,6 +540,7 @@ const stops = [
       const task = stops[Number(button.dataset.open)];
       button.textContent = task.title + (task.id in state.answers ? " ✓" : "");
     });
+    if (state.view === "overview") illustratedRoute = window.mountIllustratedRoute(content.querySelector("#ir-route"), utilities, escapeHtml, routePose);
     root.querySelector(".md-progress").textContent = `${Object.keys(state.answers).length} of ${stops.length} stops answered`;
     updateTrackingStatus();
     if (focusSelector) content.querySelector(focusSelector)?.focus();

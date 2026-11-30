@@ -80,19 +80,12 @@ El ZIP contiene las imágenes y scripts. No necesita claves, bases de datos exte
 - https://help.talentlms.com/hc/en-us/articles/9652241996188-How-to-get-reports-on-individual-questions-in-SCORM-1-2-activities-in-TalentLMS
 - https://help.talentlms.com/hc/en-us/articles/9652244276892-How-to-generate-reports-on-your-SCORM-xAPI-and-cmi5-content
 
-### Actualización de los ejercicios UG y AE (30-11-2026)
+### Recorrido ilustrado 360° — 30-11-2026
 
-La práctica ilustrativa ahora utiliza una recreación del entorno de Hialeah, cerca de las coordenadas seleccionadas. Incluye fibra AE (cable, splice closure, slack storage), riser AE–UG, handhole y accesos a Water, Sanitary Sewer y Stormwater. Son componentes didácticos añadidos; no constituyen un inventario verificado de E 21st Street. Las cinco imágenes mantienen su resolución nativa y se pueden inspeccionar con zoom, sin proyección esférica artificial. Street View real sigue disponible por separado.
+**Illustrated Exercises** ahora contiene tres panorámicas esféricas de una calle recta inspirada en Hialeah. Arrastre para mirar en 360°; haga clic en las flechas del pavimento o en **Previous / Next** para moverse entre puntos. La rueda del mouse y los controles +/− permiten un zoom limitado entre 90 y 120 %. **Reset View** restablece orientación y zoom en el punto actual. **Look at AE Fiber** y **Look at UG Access** orientan la cámara hacia esos componentes.
 
-Se mantienen las cuatro preguntas y sus identificadores para conservar la compatibilidad de los registros. Las fichas nuevas de fibra no agregan preguntas calificadas. Reemplace el ZIP de la unidad por esta versión; actualizar GitHub no reemplaza automáticamente el paquete cargado en TalentLMS. El paquete ahora incluye únicamente las imágenes activas.
+Los marcadores acompañan la rotación y abren las fichas existentes. **Asset Directory & Inspection Questions** despliega las doce utilidades y las cuatro preguntas. Estas conservan sus identificadores, opciones, respuesta correcta y registro de intentos. Las imágenes de detalle siguen en las fichas. El punto y la orientación se conservan al abrir una pregunta y volver durante la sesión.
 
-### Recorrido 360° y conservación de la vista
+Las panorámicas generadas tienen 1774 × 887 píxeles nativos y se almacenan como WebP sin pérdidas; no son imágenes 4K ni fotografías de un inventario verificado. Son puntos ilustrativos relacionados, con posibles diferencias geométricas entre vistas, no una reconstrucción métrica continua. El zoom no crea detalle adicional. Los acercamientos de las fichas permiten inspeccionar los componentes con mayor detalle. El recorrido real de Google permanece en **360° Street Route** y conserva su posición al cambiar de modo.
 
-Use **360° Street Route** para recorrer la calle real: arrastre para girar, haga clic en las flechas sobre el pavimento para avanzar o retroceder y use la rueda del mouse o +/− para acercar y alejar. Puede cambiar a **Illustrated Exercises** o **UG / AE Close-ups** y regresar sin reiniciar la posición del recorrido durante la sesión. **Return to Start** sí restablece el punto inicial.
-
-El zoom de las ilustraciones se limita según los píxeles originales y la densidad de la pantalla. La nitidez del recorrido real depende de la captura y de la carga de Google Street View; no se promete zoom ilimitado sin pérdida de detalle. Esta actualización mantiene las preguntas, sus identificadores y el registro de intentos.
-
-
-### Simplificación solicitada — 30-11-2026
-
-Se eliminó la sección UG / AE Close-ups, incluido su visor, navegación Previous / Next y controles de zoom. Permanecen 360° Street Route e Illustrated Exercises, con sus fichas de utilidades, imágenes de detalle y las cuatro preguntas con registro de intentos. El movimiento y zoom del recorrido real siguen disponibles en Street View. Esta nota sustituye las instrucciones anteriores de acceso a UG / AE Close-ups.
+El paquete incorpora todos los recursos de la práctica ilustrada. La vista real necesita internet. Para abrir directamente la práctica en la versión web, use `?view=practice`. La antigua pestaña **UG / AE Close-ups** no se restaura. Reemplace el ZIP de la unidad para incorporar esta versión en TalentLMS; GitHub no actualiza automáticamente un ZIP cargado.

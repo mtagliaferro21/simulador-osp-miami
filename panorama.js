@@ -34,9 +34,7 @@ function createPanoramaGraphics(gl) {
       v = vec3(c*v.x+s*v.z, v.y, c*v.z-s*v.x);
       vec2 st = vec2(fract(.5+atan(v.x,v.z)/(2.0*PI)), .5-asin(clamp(v.y,-1.0,1.0))/PI);
       vec3 base = texture2D(photo, st).rgb;
-      float luminance = dot(base, vec3(.2126,.7152,.0722));
-      // Neutral exposure in the retained peripheral imagery; never sharpen halos.
-      vec4 color = vec4((mix(vec3(luminance),base,.83)-.5)*.96+.5,1.);
+      vec4 color = vec4(base,1.);
       vec4 d = projectDetail(v, detailCamera[0]);
       color = mix(color, texture2D(detail0,d.xy), d.z*detailReady[0]);
       d = projectDetail(v, detailCamera[1]);
@@ -231,8 +229,6 @@ function createPanoramaSoftware(context) {
           const lower = texture[bottomLeft + channel] * (1 - xWeight) + texture[bottomRight + channel] * xWeight;
           result[j + channel] = upper * (1 - yWeight) + lower * yWeight;
         }
-        const luminance = result[j]*.2126+result[j+1]*.7152+result[j+2]*.0722;
-        for(let channel=0;channel<3;channel++) result[j+channel] = (luminance*.17+result[j+channel]*.83-127.5)*.96+127.5;
         const vz=cp*z-sp*y, worldX=cy*rays[i]+sy*vz, worldY=cp*y+sp*z, worldZ=cy*vz-sy*rays[i];
         for (const tile of details) {
           if (!tile) continue;
@@ -261,7 +257,7 @@ function createPanoramaSoftware(context) {
   };
 }
 
-window.createStreetPanorama = function createStreetPanorama(canvas, pins, src, onReady, details = []) {
+window.createStreetPanorama = function createStreetPanorama(canvas, pins, src, onReady, details = [], options = {}) {
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false });
   const context = gl ? null : canvas.getContext("2d", { alpha: false });
   const renderer = gl ? createPanoramaGraphics(gl) : context ? createPanoramaSoftware(context) : null;
@@ -298,7 +294,7 @@ window.createStreetPanorama = function createStreetPanorama(canvas, pins, src, o
     }
     const aspect = width / height;
     // Use a restrained rectilinear field of view on both wide and tall screens.
-    const halfWidth = Math.min(Math.tan(40 * Math.PI / 180), .59 * aspect) / zoom;
+    const halfWidth = Math.min(Math.tan((options.horizontalFov || 80) * Math.PI / 360), .75 * aspect) / zoom;
     const halfHeight = halfWidth / aspect;
     // Keep the texture's polar regions outside the view at every zoom level.
     const pitchLimit = Math.min(66 * Math.PI / 180, 80 * Math.PI / 180 - Math.atan(halfHeight));
