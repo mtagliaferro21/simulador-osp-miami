@@ -119,6 +119,7 @@ function createPanoramaGraphics(gl) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, powerOfTwo ? gl.REPEAT : gl.CLAMP_TO_EDGE);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
     },
+    clearDetails() { readyValues.fill(0); gl.uniform1fv(detailReady,readyValues); },
     loadDetail(image, spec, index) {
       if (index >= detailTextures.length || image.naturalWidth > maxTextureSize || image.naturalHeight > maxTextureSize) return;
       gl.activeTexture(gl.TEXTURE0+index+1);
@@ -169,6 +170,7 @@ function createPanoramaSoftware(context) {
       sourceContext.drawImage(image, 0, 0);
       texture = sourceContext.getImageData(0, 0, textureWidth, textureHeight).data;
     },
+    clearDetails() { details.length = 0; },
     loadDetail(image, spec, index) {
       const source = document.createElement("canvas");
       source.width = image.naturalWidth;
@@ -257,6 +259,26 @@ function createPanoramaSoftware(context) {
   };
 }
 
+// Keep decoded source images across route steps and question/album returns.
+// A rejected request is evicted so Retry can make a fresh request.
+const panoramaImageCache = new Map();
+window.preloadStreetPanorama = function(src) {
+  if(panoramaImageCache.has(src))return panoramaImageCache.get(src);
+  const pending=new Promise((resolve,reject)=>{
+    const image=new Image();
+    image.onload=async()=>{
+      try { if(image.decode)await image.decode(); } catch (_) { /* onload already succeeded */ }
+      resolve(image);
+    };
+    image.onerror=()=>reject(new Error('No se pudo cargar el panorama.'));
+    image.src=src;
+  });
+  panoramaImageCache.set(src,pending);
+  pending.catch(()=>{if(panoramaImageCache.get(src)===pending)panoramaImageCache.delete(src);});
+  if(panoramaImageCache.size>6)panoramaImageCache.delete(panoramaImageCache.keys().next().value);
+  return pending;
+};
+
 window.createStreetPanorama = function createStreetPanorama(canvas, pins, src, onReady, details = [], options = {}) {
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false });
   const context = gl ? null : canvas.getContext("2d", { alpha: false });
@@ -265,12 +287,14 @@ window.createStreetPanorama = function createStreetPanorama(canvas, pins, src, o
 
   // Each asset is anchored to a longitude and latitude on the panorama.
   const tau = 2 * Math.PI;
-  const anchors = pins.map(element => {
+  let anchors = [];
+  function setAnchors(items) { anchors = items.map(element => {
     const longitude = (Number(element.dataset.photoX) / 100 - .5) * tau;
     const latitude = (.5 - Number(element.dataset.photoY) / 100) * Math.PI;
     return { element, x: Math.sin(longitude) * Math.cos(latitude),
       y: Math.sin(latitude), z: Math.cos(longitude) * Math.cos(latitude) };
-  });
+  }); }
+  setAnchors(pins);
   let loaded = false;
   let disposed = false;
   let yaw = 0;
@@ -278,7 +302,8 @@ window.createStreetPanorama = function createStreetPanorama(canvas, pins, src, o
   let zoom = 1;
   let scheduled = 0;
   let settleTimer = 0;
-  const image = new Image();
+  let generation = 0;
+  let currentReady = onReady;
   const detailImages = [];
 
   function draw() {
@@ -332,37 +357,37 @@ window.createStreetPanorama = function createStreetPanorama(canvas, pins, src, o
     }
     if (!scheduled) scheduled = requestAnimationFrame(draw);
   }
-  image.onload = () => {
-    if (disposed) return;
-    try {
-      renderer.load(image);
-      loaded = true;
-      onReady(true);
-      draw();
-      // Independent rectilinear detail textures retain their native samples.
-      // A failed optional tile leaves the complete 360-degree panorama available.
-      if (renderer.loadDetail) details.slice(0,5).forEach((spec,index) => {
-        const tile = new Image();
-        detailImages.push(tile);
-        tile.onload = () => {
-          if (disposed) return;
-          try {
-            renderer.loadDetail(tile,spec,index);
-            if (!scheduled) scheduled = requestAnimationFrame(draw);
-          } catch (error) { console.warn("Detail image unavailable",spec.src,error); }
-        };
-        tile.src = spec.src;
-      });
-    } catch (error) {
-      console.warn("No se pudo preparar el panorama", error);
-      onReady(false);
-    }
-  };
-  image.onerror = () => { if (!disposed) onReady(false); };
-  canvas.addEventListener("webglcontextlost", () => { if (!disposed) onReady(false); });
-  image.src = src;
+  function setScene(source, newPins, ready=onReady, tiles=[]) {
+    const request=++generation;
+    currentReady=ready;
+    loaded=false;
+    cancelAnimationFrame(scheduled);scheduled=0;
+    clearTimeout(settleTimer);settleTimer=0;
+    detailImages.forEach(tile=>{tile.onload=tile.onerror=null;});detailImages.length=0;
+    renderer.clearDetails?.();
+    setAnchors(newPins);
+    anchors.forEach(({element})=>{element.hidden=true;});
+    window.preloadStreetPanorama(source).then(image=>{
+      if(disposed || request!==generation)return;
+      try {
+        renderer.load(image);loaded=true;draw();ready(true);
+        if(renderer.loadDetail)tiles.slice(0,5).forEach((spec,index)=>{
+          const tile=new Image();detailImages.push(tile);
+          tile.onload=()=>{
+            if(disposed || request!==generation)return;
+            try {renderer.loadDetail(tile,spec,index);if(!scheduled)scheduled=requestAnimationFrame(draw);}
+            catch(error){console.warn('Detalle no disponible',spec.src,error);}
+          };
+          tile.src=spec.src;
+        });
+      } catch(error) {loaded=false;console.warn('No se pudo preparar el panorama',error);ready(false);}
+    },()=>{if(!disposed && request===generation)ready(false);});
+  }
+  canvas.addEventListener("webglcontextlost", () => { if (!disposed) {loaded=false;currentReady(false);} });
+  setScene(src,pins,onReady,details);
   return {
     update,
+    setScene,
     capture() {
       if(!loaded || disposed)return null;
       clearTimeout(settleTimer);settleTimer=0;
@@ -374,7 +399,7 @@ window.createStreetPanorama = function createStreetPanorama(canvas, pins, src, o
       disposed = true;
       cancelAnimationFrame(scheduled);
       clearTimeout(settleTimer);
-      image.onload = image.onerror = null;
+      generation++;
       detailImages.forEach(tile => { tile.onload = tile.onerror = null; tile.src = ""; });
       renderer.dispose();
     },

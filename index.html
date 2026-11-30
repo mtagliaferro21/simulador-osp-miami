@@ -196,16 +196,16 @@ body { margin: 0; }
 .ir-expanded .ir-camera{height:calc(100dvh - 130px);min-height:260px}
 @media(max-width:600px){.md-content[data-view="overview"]{padding:8px}.ir-camera{height:52dvh;min-height:300px}.ir-expanded .ir-camera{height:calc(100dvh - 210px)}}
 </style>
-<link rel="stylesheet" href="./photo-album.css?v=20261130-review">
-<script src="./locale-es.js?v=20261130-review" defer></script>
-<script src="./assessment.js?v=20261130-review" defer></script>
-<script src="./album-zip.js?v=20261130-review" defer></script>
-<script src="./photo-album.js?v=20261130-review" defer></script>
-<script src="./panorama.js?v=20261130-review" defer></script>
-<script src="./illustrated-route.js?v=20261130-review" defer></script>
-<script src="./site-location.js?v=20261130-review" defer></script>
-<script src="./tracking-config.js?v=20261130-review" defer></script>
-<script src="./tracking.js?v=20261130-review" defer></script>
+<link rel="stylesheet" href="./photo-album.css?v=20261130-navigation">
+<script src="./locale-es.js?v=20261130-navigation" defer></script>
+<script src="./assessment.js?v=20261130-navigation" defer></script>
+<script src="./album-zip.js?v=20261130-navigation" defer></script>
+<script src="./photo-album.js?v=20261130-navigation" defer></script>
+<script src="./panorama.js?v=20261130-navigation" defer></script>
+<script src="./illustrated-route.js?v=20261130-navigation" defer></script>
+<script src="./site-location.js?v=20261130-navigation" defer></script>
+<script src="./tracking-config.js?v=20261130-navigation" defer></script>
+<script src="./tracking.js?v=20261130-navigation" defer></script>
 
 
 </head>
@@ -396,7 +396,7 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
   const utilityDialog = root.querySelector(".md-utility-dialog");
   let transitionTimer;
   let illustratedRoute;
-  const routePose = {index:0,x:41.5,y:-12,zoom:1};
+  const routePose = {index:0,x:41.5,y:0,zoom:.8};
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, character =>

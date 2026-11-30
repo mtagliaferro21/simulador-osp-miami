@@ -13,8 +13,8 @@ window.OSP_ILLUSTRATED_ROUTE = [
       62
     ],
     "locationReference": [
-      25.8415426,
-      -80.2650244
+      25.841543,
+      -80.265024
     ],
     "referenceType": "illustrative-route-position",
     "assets": [
@@ -92,8 +92,8 @@ window.OSP_ILLUSTRATED_ROUTE = [
       62
     ],
     "locationReference": [
-      25.841462215004583,
-      -80.26620055264841
+      25.8414355,
+      -80.2661595
     ],
     "referenceType": "illustrative-route-position",
     "assets": [
@@ -171,8 +171,8 @@ window.OSP_ILLUSTRATED_ROUTE = [
       62
     ],
     "locationReference": [
-      25.841381830009166,
-      -80.26737670529684
+      25.841328,
+      -80.267295
     ],
     "referenceType": "illustrative-route-position",
     "assets": [
@@ -243,7 +243,8 @@ window.OSP_ILLUSTRATED_ROUTE = [
 window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVisit=()=>{}) {
   const nodes = window.OSP_ILLUSTRATED_ROUTE;
   const numbers = Object.fromEntries(nodes[0].assets.map(([id],i)=>[id,i+1]));
-  const pose = saved || {index:0,x:58,y:-12,zoom:1};
+  const pose = saved || {index:0,x:41.5,y:0,zoom:.8};
+  pose.zoom = Math.max(.8,Math.min(1.05,pose.zoom));
   pose.index = Math.max(0,Math.min(nodes.length-1,pose.index));
   let renderer, resize, drag, disposed=false, imageReady=false;
   const abort = new AbortController();
@@ -252,12 +253,13 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVi
   function update() {
     renderer?.update(pose.x,pose.y,pose.zoom);
     host.querySelector('[data-route-zoom-label]').textContent=Math.round(pose.zoom*100)+'%';
-    host.querySelector('[data-route-zoom="-1"]').disabled=pose.zoom<=.9;
-    host.querySelector('[data-route-zoom="1"]').disabled=pose.zoom>=1.2;
+    host.querySelector('[data-route-zoom="-1"]').disabled=pose.zoom<=.8;
+    host.querySelector('[data-route-zoom="1"]').disabled=pose.zoom>=1.05;
   }
-  function zoom(delta) {pose.zoom=clamp(Math.round((pose.zoom+delta)*100)/100,.9,1.2);update();}
+  function zoom(delta) {pose.zoom=clamp(Math.round((pose.zoom+delta)*100)/100,.8,1.05);update();}
   function mount(focus) {
-    renderer?.dispose(); renderer=null; resize?.disconnect(); drag=null;
+    const previousCanvas=host.querySelector(".ir-camera>canvas");
+    resize?.disconnect(); drag=null;
     const node=nodes[pose.index];imageReady=false;
     const pins=node.assets.map(([id,x,y])=>`<button type="button" hidden class="md-utility-pin" data-utility="${id}" data-photo-x="${x}" data-photo-y="${y}" style="--utility-color:${utilities[id].color}" aria-label="${escapeHtml(utilities[id].title)}">${numbers[id]}</button>`).join('');
     function arrow(step,coords) {
@@ -277,14 +279,24 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVi
       <button type="button" class="md-secondary" data-route-reset>Restablecer vista</button></div>
       <div class="md-street-bar ir-focus"><button type="button" class="md-secondary" data-route-focus="splice">Observar fibra AE</button><button type="button" class="md-secondary" data-route-focus="cover">Observar acceso UG</button></div>`;
     const camera=host.querySelector('.ir-camera');
+    if(previousCanvas)camera.querySelector("canvas").replaceWith(previousCanvas);
     function ready(ok) {
       if(disposed || !camera.isConnected)return;
-      camera.setAttribute('aria-busy','false');imageReady=ok;if(ok)onVisit(pose.index);
+      camera.setAttribute('aria-busy','false');imageReady=ok;
+      if(ok){
+        onVisit(pose.index);
+        const next=nodes[pose.index+1];
+        if(next)window.preloadStreetPanorama(next.src).catch(()=>{});
+      }
       const loading=camera.querySelector('.ir-loading');
       loading.hidden=ok;
       if(!ok)loading.innerHTML='Panorama no disponible. <button type="button" data-route-retry>Reintentar</button>';
     }
-    try {renderer=window.createStreetPanorama(camera.querySelector('canvas'),[...camera.querySelectorAll('[data-photo-x]')],node.src,ready,[],{horizontalFov:90});}
+    try {
+      const pins=[...camera.querySelectorAll('[data-photo-x]')];
+      if(renderer)renderer.setScene(node.src,pins,ready);
+      else renderer=window.createStreetPanorama(camera.querySelector('canvas'),pins,node.src,ready,[],{horizontalFov:90});
+    }
     catch(error){console.warn('Panorama unavailable',error);ready(false);}
     if(!renderer)ready(false);
     update();
@@ -294,13 +306,13 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVi
   function move(step) {
     const next=clamp(pose.index+step,0,nodes.length-1);
     if(next===pose.index)return;
-    pose.index=next;pose.x=-(nodes[next].forward[0]/100-.5)*Math.PI*2/.005;pose.y=-12;mount('.ir-camera');
+    pose.index=next;pose.x=-(nodes[next].forward[0]/100-.5)*Math.PI*2/.005;pose.y=0;pose.zoom=.8;mount('.ir-camera');
   }
   host.addEventListener('click',event=>{
     const b=event.target.closest('button');if(!b || b.disabled)return;
     if(b.hasAttribute('data-route-step'))move(Number(b.dataset.routeStep));
     else if(b.hasAttribute('data-route-zoom'))zoom(Number(b.dataset.routeZoom)*.05);
-    else if(b.hasAttribute('data-route-reset')){pose.x=-(nodes[pose.index].forward[0]/100-.5)*Math.PI*2/.005;pose.y=-12;pose.zoom=1;update();}
+    else if(b.hasAttribute('data-route-reset')){pose.x=-(nodes[pose.index].forward[0]/100-.5)*Math.PI*2/.005;pose.y=0;pose.zoom=.8;update();}
     else if(b.hasAttribute('data-route-retry'))mount('.ir-camera');
     else if(b.hasAttribute('data-route-focus')){
       const anchor=nodes[pose.index].assets.find(a=>a[0]===b.dataset.routeFocus);
@@ -331,7 +343,7 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVi
     event.preventDefault();
     if(key==='w')move(1);else if(key==='s')move(-1);
     else if(key==='+' || key==='=')zoom(.05);else if(key==='-')zoom(-.05);
-    else if(key==='home'){pose.x=-(nodes[pose.index].forward[0]/100-.5)*Math.PI*2/.005;pose.y=-12;pose.zoom=1;}
+    else if(key==='home'){pose.x=-(nodes[pose.index].forward[0]/100-.5)*Math.PI*2/.005;pose.y=0;pose.zoom=.8;}
     else {pose.x+=key==='arrowleft'?30:key==='arrowright'?-30:0;pose.y=clamp(pose.y+(key==='arrowup'?25:key==='arrowdown'?-25:0),-175,175);}
     update();
   },options);

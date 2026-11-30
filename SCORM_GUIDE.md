@@ -94,3 +94,12 @@ conserva en suspend_data; las imágenes no ocupan su límite de 4096 caracteres.
 - Panoramas reemplazados, con ancho vial visual revisado y conjunto Telco inferior (cable, Splice Closure, Slack Storage y Riser) visible en los tres puntos. Marcador 8 recalibrado sobre el cable inferior.
 - Imágenes de panorama conservadas a su resolución nativa real, **1774 × 887**, con WebP sin pérdida. No se presentan como 4K ni se amplían los archivos artificialmente. La resolución limita el detalle visible al acercar; las cámaras de detalle mantienen su límite de muestreo nativo.
 - Se conservan las preguntas, los IDs, los criterios de aprobación, el álbum y la exportación. Las notas y fotografías ya guardadas por el alumno no se traducen ni modifican.
+
+
+## Segundo documento de observaciones — navegación
+
+La referencia vigente del tramo es inicio `25.841543, -80.265024` y final `25.841328, -80.267295`; sustituye los extremos anteriores. Se conserva el formato integrado con cámara, álbum, preguntas y evaluación.
+
+El visor reutiliza un contexto gráfico y las imágenes decodificadas, precarga el siguiente punto y rechaza cargas tardías para no mostrar ni fotografiar el punto equivocado. El zoom inicial y al cambiar de punto es 80%, con límite superior de 105%.
+
+**Pendiente de material original:** las imágenes ilustradas actuales contienen uniones y geometría que no representan un panorama esférico continuo ni el tramo real completo. Estos defectos de origen no se consideran corregidos por la optimización o por cambiar las coordenadas. El autor eligió mantener todo integrado con panoramas propios; se requieren los archivos 360° originales y la ubicación de cada toma para reemplazar los escenarios y recalibrar activos.
