@@ -63,3 +63,13 @@ test('viewer scripts and CSS are loaded only in the child; SCORM stays in the sh
  assert.ok(!fs.readFileSync(path.join(root,'interface/styles.css'),'utf8').includes('.ir-camera{'));
  for(const folder of ['interface','simulator'])for(const file of fs.readdirSync(path.join(root,folder)))if(file.endsWith('.js'))new vm.Script(fs.readFileSync(path.join(root,folder,file),'utf8'));
 });
+test('sidebar commands require a ready viewer and cannot send arbitrary actions',()=>{
+ const f=fixture();f.viewer.command('next');assert.equal(f.sent.length,0);
+ f.init();const before=f.sent.length;
+ f.viewer.command('set-score');f.viewer.command('javascript:alert(1)');assert.equal(f.sent.length,before);
+ for(const action of ['previous','next','reset','zoom-in','zoom-out','focus-splice','focus-cover']){
+   f.viewer.command(action);assert.equal(f.sent.at(-1).message.type,'command');
+   assert.equal(f.sent.at(-1).message.action,action);assert.equal(f.sent.at(-1).origin,'https://example.test');
+ }
+ f.viewer.dispose();const after=f.sent.length;f.viewer.command('next');assert.equal(f.sent.length,after);
+});

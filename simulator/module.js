@@ -14,6 +14,7 @@
     if(!Number.isFinite(data.cameraHeight)||data.cameraHeight<200||data.cameraHeight>3000)return;
     document.documentElement.style.setProperty('--camera-height',data.cameraHeight+'px');
     document.body.classList.toggle('expanded',data.expanded===true);
+    document.body.classList.toggle('external-controls',data.externalControls===true);
   }
   function init(data){
     if(channel||typeof data.channel!=='string'||data.channel.length<16||!P.pose(data.pose))return;
@@ -30,11 +31,12 @@
     new ResizeObserver(()=>send('height',{height:Math.ceil(host.getBoundingClientRect().height)})).observe(host);
   }
   window.addEventListener('message',event=>{
-    if(!P.accepts(event,{source:parent,origin,types:['init','layout','capture'],channel:channel||undefined}))return;
+    if(!P.accepts(event,{source:parent,origin,types:['init','layout','capture','command'],channel:channel||undefined}))return;
     const d=event.data;
     if(d.type==='init'){init(d);return;}
     if(!channel||!viewer)return;
     if(d.type==='layout')layout(d);
+    if(d.type==='command'&&P.commands.includes(d.action))viewer.command(d.action);
     if(d.type==='capture'&&typeof d.requestId==='string'&&d.requestId.length<100){
       try{send('capture-result',{requestId:d.requestId,photo:viewer.capture()});}
       catch(error){send('capture-error',{requestId:d.requestId,message:error.message});}

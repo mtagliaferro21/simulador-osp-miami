@@ -182,41 +182,65 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
     </nav>`;
   }
 
-  function realStreetView() {
-    const tasks = stops.map((stop, i) => `<button class="md-secondary" type="button" data-open="${i}">${escapeHtml(stop.title)}${stop.id in state.answers ? " ✓" : ""}</button>`).join("");
-    return `<div class="md-site-title"><h1 tabindex="-1">Recorrido 360° · ${escapeHtml(site.title)}</h1>
-      <p>Ubicación de inicio: ${site.selectedLatitude}, ${site.selectedLongitude} · Miami-Dade County, Florida</p></div>
-      ${routeModes("realStreet")}
-      <ul class="md-mouse-guide" aria-label="Controles del mouse"><li><strong>Arrastra</strong> · Mira alrededor en 360°</li><li><strong>Haz clic en las flechas</strong> · Avanza / retrocede</li><li><strong>Rueda del mouse o + / −</strong> · Zoom</li></ul>
-      <div class="md-real-viewer"><iframe title="Street View real de E 21st Street, Hialeah" src="${escapeHtml(site.embedUrl)}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-      <div class="md-site-tools">
-        <button class="md-secondary" type="button" data-site-start>Volver al inicio</button>
-        <a class="md-secondary" href="${escapeHtml(site.streetViewUrl)}" target="_blank" rel="noopener noreferrer">Abrir en Google Maps ↗</a>
-        ${summaryButton()}
-      </div>
-      <p class="md-site-note">Panorama de inicio: ${escapeHtml(site.panoramaLabel)} · ${escapeHtml(site.captureDate)} · Aproximadamente a 13 m del punto seleccionado. Las imágenes de Google requieren internet; la nitidez depende de la captura, el zoom y la carga.</p>
-      <div class="md-site-questions" role="group" aria-label="Preguntas de la práctica ilustrada">${tasks}</div>
-      <p class="md-site-note">La práctica utiliza una recreación basada en Hialeah con accesos UG y componentes de fibra AE. Los activos ilustrados no son un inventario verificado de esta calle.</p>`;
+  function taskButtons() {
+    return stops.map((stop,i)=>`<button class="md-secondary" type="button" data-open="${i}">${escapeHtml(stop.title)}${stop.id in state.answers ? " ✓" : ""}</button>`).join("");
   }
-
+  function routeTitle(real=false) {
+    return `<header class="field-title"><h1 tabindex="-1">E 21st Street · Hialeah</h1>
+      <p>${real?'Referencia de ubicación real':'Práctica UG & AE · Recreación didáctica'} · ${site.selectedLatitude}, ${site.selectedLongitude}</p></header>`;
+  }
+  function realStreetView() {
+    return `${routeTitle(true)}<div class="field-workspace">
+      <div class="field-stage"><div class="md-real-viewer"><iframe title="Street View real de E 21st Street, Hialeah" src="${escapeHtml(site.embedUrl)}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <p class="field-hint">Arrastra para mirar en 360°. Utiliza las flechas de la calle para desplazarte y los controles + / − para zoom.</p></div>
+      <aside class="field-sidebar" aria-label="Controles de la referencia real">
+        <div class="field-sidebar-head"><h2>Referencia de ubicación real</h2><p>E 21st Street · Hialeah</p></div>
+        <div class="field-sidebar-body">
+          ${routeModes("realStreet")}
+          <div class="field-actions"><button class="md-secondary" type="button" data-site-start>Volver al inicio</button>
+          <a class="md-secondary" href="${escapeHtml(site.streetViewUrl)}" target="_blank" rel="noopener noreferrer">Abrir en Google Maps</a></div>
+          <h3>Preguntas de inspección</h3><div class="field-task-list">${taskButtons()}</div>
+          <p class="field-note">Panorama de inicio: ${escapeHtml(site.panoramaLabel)} · ${escapeHtml(site.captureDate)}. Aproximadamente a 13 m del punto seleccionado.</p>
+          <p class="field-note">Las imágenes de Google requieren internet; la nitidez depende de la captura, el zoom y la carga. Los controles propios de Google permanecen dentro de su visor.</p>
+          <p class="field-note">El recorrido de Fielding utiliza una recreación didáctica. Sus activos no son un inventario verificado de esta calle.</p>
+        </div><div class="field-sidebar-footer">${summaryButton()}</div>
+      </aside></div>`;
+  }
   function overview() {
-    const links = viewpoints[0].assets.map(([id],i) => `<button class="md-utility-link" style="--utility-color:${utilities[id].color}" type="button" data-utility="${id}">${i+1} · ${escapeHtml(utilities[id].title)}</button>`).join("");
-    return `<h1 tabindex="-1">E 21st Street · Práctica UG & AE</h1>
-      <p>Hialeah · Recreación didáctica del tramo indicado · 3 puntos de observación</p>
-      ${routeModes("overview")}
-      <p id="ir-help">Arrastra para mirar en 360° · Flechas de la calle o Anterior / Siguiente para desplazarte · Rueda del mouse o + / − para zoom</p>
-      <div id="ir-route"></div>
-      <div class="ir-photo-tools">
-      <button type="button" class="md-primary" data-take-photo>Tomar foto</button>
-      <button type="button" class="md-secondary" data-open-album>Álbum de fotografías</button>
-      <button type="button" class="md-secondary" data-expand-route aria-pressed="${root.classList.contains('ir-expanded')}">${root.classList.contains('ir-expanded')?'Salir de vista ampliada':'Ampliar visor'}</button>
-      </div>
-      <details class="ir-details"><summary>Directorio de activos y preguntas de inspección</summary>
-      <div class="md-utility-links" aria-label="Servicios ilustrados">${links}</div>
-      <div class="md-site-questions">${stops.map((stop,i)=>`<button class="md-secondary" type="button" data-open="${i}">${escapeHtml(stop.title)}${stop.id in state.answers ? " ✓" : ""}</button>`).join("")}</div>
-      <p class="md-example-note">Inicio: ${site.selectedLatitude}, ${site.selectedLongitude} · Final: ${site.endLatitude}, ${site.endLongitude}.</p>
-      <p class="md-example-note">AE = Aerial (aéreo) · UG = Underground (subterráneo). Recreación basada en el tramo seleccionado de Hialeah; las posiciones son ilustrativas. Los activos no son un inventario verificado. Las rutas y conexiones enterradas requieren verificación.</p>
-      <p class="md-example-note">El zoom se limita para evitar ampliaciones excesivas. Las fichas permiten inspeccionar los detalles. Teclado: flechas para mirar, W / S para avanzar o retroceder, + / − para zoom.</p></details>`;
+    const links = viewpoints[0].assets.map(([id],i)=>`<button class="md-utility-link" style="--utility-color:${utilities[id].color}" type="button" data-utility="${id}"><span class="field-asset-number">${i+1}</span>${escapeHtml(utilities[id].title)}</button>`).join("");
+    return `${routeTitle()}<div class="field-workspace">
+      <div class="field-stage"><div id="ir-route"></div><p id="ir-help" class="field-hint">Arrastra para mirar en 360° · Flechas de la calle para desplazarte · Rueda del mouse para zoom</p></div>
+      <aside class="field-sidebar" aria-label="Controles del recorrido de Fielding">
+        <div class="field-sidebar-head">
+          <p class="field-eyebrow">RECORRIDO DE FIELDING</p>
+          <h2 data-route-point role="status">Punto ${routePose.index+1} de 3</h2>
+          <p data-route-name>${escapeHtml(window.OSP_ILLUSTRATED_ROUTE[routePose.index].name)}</p>
+          <div class="field-actions"><button class="md-secondary" type="button" data-viewer-command="previous" disabled>Anterior</button><button class="md-secondary" type="button" data-viewer-command="next" disabled>Siguiente</button></div>
+          <button class="field-reset" type="button" data-viewer-command="reset" disabled>Restablecer vista</button>
+          <div class="field-zoom" aria-label="Controles de zoom"><span>Zoom</span><button type="button" data-viewer-command="zoom-out" aria-label="Alejar" disabled>−</button><output data-viewer-zoom>${Math.round(routePose.zoom*100)}%</output><button type="button" data-viewer-command="zoom-in" aria-label="Acercar" disabled>+</button></div>
+        </div>
+        <div class="field-sidebar-body">
+          <div class="field-actions field-camera-actions"><button type="button" class="md-primary" data-take-photo>Tomar foto</button><button type="button" class="md-secondary" data-open-album>Álbum de fotografías</button></div>
+          <button type="button" class="md-secondary field-wide" data-expand-route aria-pressed="${root.classList.contains('ir-expanded')}">${root.classList.contains('ir-expanded')?'Salir de vista ampliada':'Ampliar visor'}</button>
+          <div class="field-actions field-focus"><button type="button" class="md-secondary" data-viewer-command="focus-splice" disabled>Observar fibra AE</button><button type="button" class="md-secondary" data-viewer-command="focus-cover" disabled>Observar acceso UG</button></div>
+          <div class="field-tabs" aria-label="Contenido de inspección"><button type="button" data-inspection-tab="assets" aria-pressed="true">Activos</button><button type="button" data-inspection-tab="tasks" aria-pressed="false">Preguntas</button></div>
+          <section data-inspection-panel="assets" aria-label="Directorio de activos"><div class="field-asset-list">${links}</div></section>
+          <section data-inspection-panel="tasks" aria-label="Preguntas de inspección" hidden><div class="field-task-list">${taskButtons()}</div></section>
+          <p class="field-note">AE = Aerial · UG = Underground. Activos ilustrativos; las conexiones enterradas requieren verificación.</p>
+        </div>
+        <div class="field-sidebar-footer">${routeModes("overview")}${summaryButton()}</div>
+      </aside></div>`;
+  }
+  function syncRouteControls(pose,ready=true) {
+    const content=root.querySelector('#md-practice-content');
+    const point=content.querySelector('[data-route-point]');if(!point)return;
+    point.textContent=`Punto ${pose.index+1} de ${window.OSP_ILLUSTRATED_ROUTE.length}`;
+    content.querySelector('[data-route-name]').textContent=window.OSP_ILLUSTRATED_ROUTE[pose.index].name;
+    content.querySelector('[data-viewer-zoom]').textContent=Math.round(pose.zoom*100)+'%';
+    content.querySelectorAll('[data-viewer-command]').forEach(button=>{
+      const command=button.dataset.viewerCommand;
+      button.disabled=!ready||(command==='previous'&&pose.index===0)||(command==='next'&&pose.index===window.OSP_ILLUSTRATED_ROUTE.length-1)||(command==='zoom-out'&&pose.zoom<=.8)||(command==='zoom-in'&&pose.zoom>=1.05);
+    });
   }
 
   function openUtility(id) {
@@ -325,7 +349,7 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
       const task = stops[Number(button.dataset.open)];
       button.textContent = task.title + (task.id in state.answers ? " ✓" : "");
     });
-    if (state.view === "overview") illustratedRoute = window.mountOSPRouteFrame(content.querySelector("#ir-route"), {utilities, pose:routePose, onVisit:index=>album.visit(index), onUtility:openUtility, expanded:root.classList.contains("ir-expanded")});
+    if (state.view === "overview") illustratedRoute = window.mountOSPRouteFrame(content.querySelector("#ir-route"), {utilities, pose:routePose, onVisit:index=>album.visit(index), onUtility:openUtility, onPose:syncRouteControls, externalControls:true, expanded:root.classList.contains("ir-expanded")});
     root.querySelector(".md-progress").textContent = `${Object.keys(state.answers).length } de ${stops.length} preguntas respondidas`;
     updateTrackingStatus();
     if (focusSelector) content.querySelector(focusSelector)?.focus();
@@ -362,7 +386,13 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
   root.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button || button.disabled) return;
-    if ("open" in button.dataset) {
+    if ("viewerCommand" in button.dataset) {
+      illustratedRoute?.command(button.dataset.viewerCommand);
+    } else if ("inspectionTab" in button.dataset) {
+      const panel=button.dataset.inspectionTab;
+      root.querySelectorAll('[data-inspection-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.inspectionTab===panel)));
+      root.querySelectorAll('[data-inspection-panel]').forEach(p=>p.hidden=p.dataset.inspectionPanel!==panel);
+    } else if ("open" in button.dataset) {
       if (utilityDialog.open) utilityDialog.close();
       openStop(Number(button.dataset.open));
     } else if ("detailPhoto" in button.dataset) {

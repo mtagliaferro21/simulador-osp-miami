@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  root.mountOSPRouteFrame=function(host,{utilities,pose,onVisit=()=>{},onUtility=()=>{},expanded=false}){
+  root.mountOSPRouteFrame=function(host,{utilities,pose,onVisit=()=>{},onUtility=()=>{},onPose=()=>{},externalControls=false,expanded=false}){
     const P=root.OSPRouteProtocol, nodes=root.OSP_ILLUSTRATED_ROUTE;
     const origin=location.origin, channel=crypto.randomUUID();
     const frame=document.createElement('iframe'), status=document.createElement('div');
@@ -16,9 +16,9 @@
     }
     function sizing(){
       const narrow=root.innerWidth<=600,h=root.innerHeight;
-      const cameraHeight=expanded?Math.max(260,h-(narrow?210:130)):
+      const cameraHeight=externalControls?Math.max(260,Math.min(2500,host.clientHeight||h-240)):expanded?Math.max(260,h-(narrow?210:130)):
         narrow?Math.max(300,.52*h):Math.max(340,Math.min(1000,h-440));
-      return {cameraHeight:Math.round(cameraHeight),expanded};
+      return {cameraHeight:Math.round(cameraHeight),expanded,externalControls};
     }
     function layout(){
       const data=sizing(),key=JSON.stringify(data);
@@ -35,15 +35,15 @@
         types:['ready','initialized','height','pose','visited','utility','capture-result','capture-error']}))return;
       const d=event.data;
       if(d.type==='ready'){
-        initialized=false;rejectRequests('El visor se recargó. Vuelve a tomar la foto.');
+        initialized=false;onPose({...pose},false);rejectRequests('El visor se recargó. Vuelve a tomar la foto.');
         send('init',{pose:{...pose},utilities:publicAssets,...sizing()});return;
       }
       if(d.type==='initialized'){
-        initialized=true;clearTimeout(readyTimer);status.hidden=true;lastLayout='';layout();return;
+        initialized=true;clearTimeout(readyTimer);status.hidden=true;lastLayout='';layout();onPose({...pose});return;
       }
       if(!initialized)return;
       if(d.type==='height'&&Number.isFinite(d.height)&&d.height>=200&&d.height<=4000)frame.style.height=Math.ceil(d.height)+'px';
-      if(d.type==='pose'&&P.pose(d.pose,nodes.length))Object.assign(pose,d.pose);
+      if(d.type==='pose'&&P.pose(d.pose,nodes.length)){Object.assign(pose,d.pose);onPose({...pose});}
       if(d.type==='visited'&&Number.isInteger(d.index)&&d.index>=0&&d.index<nodes.length&&P.pose(d.pose,nodes.length)&&d.pose.index===d.index){Object.assign(pose,d.pose);onVisit(d.index);}
       if(d.type==='utility'&&Object.hasOwn(utilities,d.id)&&P.pose(d.pose,nodes.length)){Object.assign(pose,d.pose);onUtility(d.id);}
       if(d.type==='capture-result'||d.type==='capture-error'){
@@ -57,11 +57,14 @@
     }
     root.addEventListener('message',receive);root.addEventListener('resize',layout);
     const resize=new ResizeObserver(layout);resize.observe(host);
-    frame.src=new URL('./simulator/index.html?v=20261130-module',document.baseURI).href;
+    frame.src=new URL('./simulator/index.html?v=20261130-sidebar',document.baseURI).href;
     host.replaceChildren(status,frame);
     readyTimer=setTimeout(()=>{if(!initialized&&!disposed){status.textContent='No se pudo cargar el recorrido. ';const retry=document.createElement('button');retry.type='button';retry.className='md-secondary';retry.textContent='Reintentar';retry.onclick=()=>{frame.src=frame.src;status.textContent='Cargando recorrido…';};status.append(retry);}},20000);
     return {
       pose,
+      command(action){
+        if(!disposed&&initialized&&P.commands.includes(action))send('command',{action});
+      },
       setExpanded(value){expanded=!!value;layout();},
       capture(){
         if(disposed||!initialized)return Promise.reject(new Error('Espera a que termine de cargar el recorrido.'));

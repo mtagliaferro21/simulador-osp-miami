@@ -108,7 +108,11 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVi
     update();
   },options);
   mount();
-  return {pose,capture(){
+  return {pose,command(action){
+    if(disposed)return;
+    const selectors={'previous':'[data-route-step="-1"]','next':'[data-route-step="1"]','reset':'[data-route-reset]','zoom-in':'[data-route-zoom="1"]','zoom-out':'[data-route-zoom="-1"]','focus-splice':'[data-route-focus="splice"]','focus-cover':'[data-route-focus="cover"]'};
+    if(Object.hasOwn(selectors,action))host.querySelector(selectors[action])?.click();
+  },capture(){
     const dataUrl=imageReady?renderer?.capture():null;
     if(!dataUrl)throw new Error('Espera a que termine de cargar el panorama.');
     const node=nodes[pose.index];

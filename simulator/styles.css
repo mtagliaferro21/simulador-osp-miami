@@ -29,3 +29,5 @@ button:focus-visible{outline:3px solid #087da6;outline-offset:3px}
 .ir-navigation{margin-top:8px}.ir-focus{margin-top:6px}
 .expanded .ir-focus{display:none}
 @media(max-width:540px){.md-street-index{order:-1;flex-basis:100%}.ir-caption{font-size:.6rem}.ir-anchors button{min-width:32px;height:32px}.ir-navigation{gap:5px}}
+
+.external-controls .ir-navigation,.external-controls .ir-focus,.external-controls .ir-zoom{display:none}

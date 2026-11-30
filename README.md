@@ -104,3 +104,16 @@ El visor reutiliza un contexto gráfico y las imágenes decodificadas, precarga 
 **Corrección visual del recorrido interactivo (30-11-2026):** se reemplazaron los tres fondos ilustrados para que la vista posterior continúe por la calzada, eliminando el encuentro de cercas y aceras en V. Los marcadores se recalibraron sobre las nuevas imágenes. El visor suaviza únicamente una franja de 2,88° a cada lado del cierre del panorama para reducir diferencias residuales de color; no se modifica la resolución nativa ni se altera la evaluación, los resultados o el álbum.
 
 **Límite del material:** estos fondos siguen siendo recreaciones generadas, no fotografías ni un levantamiento verificado del tramo real. La corrección del cierre no certifica continuidad geométrica métrica entre posiciones ni añade detalle óptico al zoom. La referencia de Google Street View permanece sin cambios.
+
+## Panel derecho de controles
+
+La interfaz de escritorio presenta el visor a la izquierda y el panel de controles
+ a la derecha, tanto en Fielding como en la referencia real. Navegación, zoom,
+cámara, álbum, activos, preguntas y resultados se agrupan en el panel. El directorio
+puede desplazarse dentro del panel sin mover el visor. En pantallas estrechas el
+panel se coloca debajo para conservar controles legibles.
+
+El visor aislado recibe únicamente comandos de navegación admitidos por
+`simulator/protocol.js`; comunica su orientación para sincronizar botones y zoom.
+Las flechas y marcadores espaciales permanecen sobre la escena. El iframe de
+Google conserva sus controles nativos. No cambian imágenes, evaluación ni SCORM.
