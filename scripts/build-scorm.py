@@ -9,16 +9,16 @@ ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path, help="Destination .zip, outside the published site")
 args = parser.parse_args()
-files = [ROOT / name for name in ["index.html", "site-observations.js", "site-location.js", "tracking.js", "tracking-config.js", "SCORM_GUIDE.md"]]
+files = [ROOT / name for name in ["index.html", "panorama.js", "illustrated-route.js", "assessment.js", "album-zip.js", "photo-album.js", "photo-album.css", "site-location.js", "tracking.js", "tracking-config.js", "SCORM_GUIDE.md"]]
 files.append(ROOT / "datos/fiberlog.png")
-files += [ROOT / "photos/hialeah" / name for name in ["drain.webp", "handhole.webp", "tree.webp"]]
+files += [ROOT / "photos/hialeah" / name for name in ["drain.webp", "handhole.webp", "tree.webp", "fiber.webp", "overview.webp", "route-1.webp", "route-2.webp", "route-3.webp"]]
 paths = [str(p.relative_to(ROOT)) for p in files]
 ns = "http://www.imsproject.org/xsd/imscp_rootv1p1p2"
 adl = "http://www.adlnet.org/xsd/adlcp_rootv1p2"
 ET.register_namespace("", ns)
 ET.register_namespace("adlcp", adl)
 tag = lambda name: f"{{{ns}}}{name}"
-manifest = ET.Element(tag("manifest"), {"identifier": "FIBERLOG_OSP_TRACKING_V1", "version": "1.0"})
+manifest = ET.Element(tag("manifest"), {"identifier": "FIBERLOG_FIELDING_FINAL_V1", "version": "1.0"})
 metadata = ET.SubElement(manifest, tag("metadata"))
 ET.SubElement(metadata, tag("schema")).text = "ADL SCORM"
 ET.SubElement(metadata, tag("schemaversion")).text = "1.2"
@@ -26,7 +26,8 @@ organizations = ET.SubElement(manifest, tag("organizations"), {"default": "OSP_O
 organization = ET.SubElement(organizations, tag("organization"), {"identifier": "OSP_ORG"})
 ET.SubElement(organization, tag("title")).text = "Fiberlog OSP Visual Inspection"
 item = ET.SubElement(organization, tag("item"), {"identifier": "OSP_ACTIVITY", "identifierref": "OSP_SCO"})
-ET.SubElement(item, tag("title")).text = "OSP Inspection Practice and Response Tracking"
+ET.SubElement(item, tag("title")).text = "Fielding Final Assessment and Photo Album"
+ET.SubElement(item, f"{{{adl}}}masteryscore").text = "100"
 resources = ET.SubElement(manifest, tag("resources"))
 resource = ET.SubElement(resources, tag("resource"), {"identifier": "OSP_SCO", "type": "webcontent", f"{{{adl}}}scormtype": "sco", "href": "index.html"})
 for path in paths:
@@ -38,7 +39,7 @@ with zipfile.ZipFile(args.output, "w", compression=zipfile.ZIP_DEFLATED, compres
     archive.writestr("imsmanifest.xml", manifest_bytes)
     for path, source in zip(paths, files):
         if path == "tracking-config.js":
-            archive.writestr(path, "window.OSP_TRACKING_CONFIG = { requireLMS: true };\n")
+            archive.writestr(path, "window.OSP_TRACKING_CONFIG = { requireLMS: true, requireAssessment: true };\n")
         else:
             archive.write(source, path)
 with zipfile.ZipFile(args.output) as archive:

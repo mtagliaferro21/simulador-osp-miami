@@ -64,6 +64,7 @@
           !(parsed.base === null && parsed.next === null || integer(parsed.base) && integer(parsed.next) && parsed.next >= parsed.base + questions.length * 3)) {
         throw new Error("Saved results belong to a different or invalid activity version. Contact your instructor.");
       }
+      if (parsed.assessment && (!Number.isInteger(parsed.assessment.score) || parsed.assessment.score<0 || parsed.assessment.score>100 || typeof parsed.assessment.passed!=="boolean" || !integer(parsed.assessment.attempts) || parsed.assessment.attempts<1 || (parsed.assessment.passed && (parsed.assessment.score!==100 || parsed.assessment.acceptedPhotos!==6 || parsed.assessment.routeComplete!==true)))) throw new Error("Invalid saved assessment.");
       data = parsed;
     }
     function interactionCount() {
@@ -133,8 +134,8 @@
         const score = scores();
         set("cmi.suspend_data", serialized);
         set("cmi.core.score.min", "0"); set("cmi.core.score.max", "100");
-        set("cmi.core.score.raw", score.first);
-        set("cmi.core.lesson_status", score.answered === questions.length ? "completed" : "incomplete");
+        set("cmi.core.score.raw", options.requireAssessment ? data.assessment?.score ?? 0 : score.first);
+        set("cmi.core.lesson_status", options.requireAssessment ? (data.assessment ? (data.assessment.passed ? "passed" : "failed") : "incomplete") : score.answered === questions.length ? "completed" : "incomplete");
         set("cmi.core.exit", "suspend");
         set("cmi.core.session_time", duration(now() - launchTime));
         if (!truth(api.LMSCommit(""))) throw new Error("TalentLMS did not confirm saving. Keep this page open and retry saving.");
@@ -143,7 +144,7 @@
       } catch (e) { error = e.message; saved = false; return false; }
     }
     function record(questionIndex, choice, elapsed = 0) {
-      if (blocked || readonly || finished || pending || error) return false;
+      if (blocked || readonly || finished || pending || error || (options.requireAssessment && data.assessment?.passed)) return false;
       const question = questions[questionIndex];
       if (!question || !Number.isInteger(choice) || choice < 0 || choice >= question.choices.length) return false;
       let index = null;
@@ -172,6 +173,22 @@
       flush();
       return true; // Accepted locally; snapshot.saved/pending distinguishes LMS confirmation.
     }
+    function submitAssessment(result) {
+      if (!options.requireAssessment || blocked || readonly || finished || pending || error || data.assessment?.passed) return false;
+      if (!result || !Number.isInteger(result.score) || result.score<0 || result.score>100 || !Number.isInteger(result.acceptedPhotos) || result.acceptedPhotos<0 || result.acceptedPhotos>6 || typeof result.routeComplete!=="boolean" || typeof result.passed!=="boolean") return false;
+      const allCorrect=data.rows.every((row,i)=>row.n>0&&row.last===questions[i].correct);
+      if(result.passed && (result.score!==100 || result.acceptedPhotos!==6 || !result.routeComplete || !allCorrect))return false;
+      let index=null;
+      if(api){try{
+        const count=interactionCount();
+        if(data.next!==null && count!==data.next)throw new Error("Another session changed this activity. Reopen it from TalentLMS.");
+        if(data.base===null){data.base=count;data.next=count+questions.length*3;}
+        index=data.next;
+      }catch(e){blocked=true;error=e.message;return false;}}
+      data.assessment={...result,attempts:(data.assessment?.attempts||0)+1,timestamp:new Date(now()).toISOString()};
+      if(api){data.next=index+1;pending={index,fields:{id:`FIELDING_FINAL_TRY_${data.assessment.attempts}`,type:"numeric",weighting:"1",student_response:result.score,result:result.passed?"correct":"wrong"}};}
+      flush();return true;
+    }
     function finish() {
       if (!initialized || finished || blocked) return false;
       if (!readonly && !flush()) return false;
@@ -197,7 +214,7 @@
       });
       return "\ufeff" + [header, ...rows].map(row => row.map(safe).join(",")).join("\r\n");
     }
-    return { snapshot, record, save: flush, finish, csv };
+    return { snapshot, record, submitAssessment, save: flush, finish, csv };
   }
   root.createOSPTracking = createOSPTracking;
   if (typeof module !== "undefined" && module.exports) module.exports = { createOSPTracking, findAPI, duration };

@@ -142,3 +142,35 @@ test('page scripts parse and never erase prior answers during route review', () 
   assert.ok(html.includes('data-try-again'));
   assert.ok(html.includes('data-export'));
 });
+test('final assessment cannot pass from quiz completion alone, then records rubric and resume',()=>{
+ const api=lms(),t=create(api,{requireAssessment:true});
+ questions.forEach((q,i)=>t.record(i,q.correct));
+ assert.equal(api.store['cmi.core.lesson_status'],'incomplete');
+ assert.equal(api.store['cmi.core.score.raw'],'0');
+ assert.equal(t.submitAssessment({passed:true,score:100,acceptedPhotos:5,routeComplete:true}),false);
+ assert.equal(t.submitAssessment({passed:false,score:80,acceptedPhotos:4,routeComplete:true}),true);
+ assert.equal(api.store['cmi.core.lesson_status'],'failed');
+ assert.equal(t.submitAssessment({passed:true,score:100,acceptedPhotos:6,routeComplete:true}),true);
+ assert.equal(api.store['cmi.core.lesson_status'],'passed');
+ assert.equal(t.snapshot().assessment.attempts,2);
+ assert.equal(t.record(0,0),false);
+ assert.equal(create(api,{requireAssessment:true}).snapshot().assessment.passed,true);
+});
+test('failed assessment commit retries the same interaction and does not erase photo outcome',()=>{
+ const api=lms(),t=create(api,{requireAssessment:true});
+ questions.forEach((q,i)=>t.record(i,q.correct));
+ api.commitFails=true;
+ t.submitAssessment({passed:true,score:100,acceptedPhotos:6,routeComplete:true});
+ const count=api.store['cmi.interactions._count'];
+ assert.equal(t.snapshot().saved,false);assert.equal(t.snapshot().pending,true);
+ assert.equal(t.submitAssessment({passed:true,score:100,acceptedPhotos:6,routeComplete:true}),false);
+ api.commitFails=false;assert.equal(t.save(),true);
+ assert.equal(api.store['cmi.interactions._count'],count);
+ assert.equal(t.snapshot().saved,true);
+});
+test('incorrect quiz answer and read-only launch block final pass',()=>{
+ const t=create(lms(),{requireAssessment:true});
+ assert.equal(t.submitAssessment({passed:true,score:100,acceptedPhotos:6,routeComplete:true}),false);
+ const review=create(lms({'cmi.core.lesson_mode':'review'}),{requireAssessment:true});
+ assert.equal(review.submitAssessment({passed:false,score:0,acceptedPhotos:0,routeComplete:false}),false);
+});

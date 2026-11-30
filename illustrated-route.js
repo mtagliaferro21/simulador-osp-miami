@@ -9,12 +9,12 @@ window.OSP_ILLUSTRATED_ROUTE = [
     assets:[["cover",94.5,64],["hydrant",5.2,57],["light",10.7,46],["distribution",93,25],["fiber",62,33],["splice",95.2,35.7],["slack",97,39],["riser",93.5,57],["tree",6,43]]}
 ];
 
-window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved) {
+window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVisit=()=>{}) {
   const nodes = window.OSP_ILLUSTRATED_ROUTE;
   const numbers = Object.fromEntries(nodes[0].assets.map(([id],i)=>[id,i+1]));
   const pose = saved || {index:0,x:58,y:-12,zoom:1};
   pose.index = Math.max(0,Math.min(nodes.length-1,pose.index));
-  let renderer, resize, drag, disposed=false;
+  let renderer, resize, drag, disposed=false, imageReady=false;
   const abort = new AbortController();
   const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
   const options = {signal:abort.signal};
@@ -27,7 +27,7 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved) {
   function zoom(delta) {pose.zoom=clamp(Math.round((pose.zoom+delta)*100)/100,.9,1.2);update();}
   function mount(focus) {
     renderer?.dispose(); renderer=null; resize?.disconnect(); drag=null;
-    const node=nodes[pose.index];
+    const node=nodes[pose.index];imageReady=false;
     const pins=node.assets.map(([id,x,y])=>`<button type="button" hidden class="md-utility-pin" data-utility="${id}" data-photo-x="${x}" data-photo-y="${y}" style="--utility-color:${utilities[id].color}" aria-label="${escapeHtml(utilities[id].title)}">${numbers[id]}</button>`).join('');
     function arrow(step,coords) {
       if(pose.index+step<0 || pose.index+step>=nodes.length)return '';
@@ -48,7 +48,7 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved) {
     const camera=host.querySelector('.ir-camera');
     function ready(ok) {
       if(disposed || !camera.isConnected)return;
-      camera.setAttribute('aria-busy','false');
+      camera.setAttribute('aria-busy','false');imageReady=ok;if(ok)onVisit(pose.index);
       const loading=camera.querySelector('.ir-loading');
       loading.hidden=ok;
       if(!ok)loading.innerHTML='Panorama unavailable. <button type="button" data-route-retry>Retry</button>';
@@ -105,5 +105,17 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved) {
     update();
   },options);
   mount();
-  return {pose,dispose(){disposed=true;abort.abort();resize?.disconnect();renderer?.dispose();}};
+  return {pose,capture(){
+    const dataUrl=imageReady?renderer?.capture():null;
+    if(!dataUrl)throw new Error('Wait for the panorama to finish loading.');
+    const node=nodes[pose.index];
+    const c=host.querySelector('canvas'),framings={};
+    host.querySelectorAll('[data-utility]').forEach(pin=>{
+      const x=parseFloat(pin.style.left)/100,y=parseFloat(pin.style.top)/100;
+      framings[pin.dataset.utility]={visible:!pin.hidden,centered:!pin.hidden&&x>.15&&x<.85&&y>.15&&y<.85,margin:Math.min(x,y,1-x,1-y)};
+    });
+    return {dataUrl,width:c.width,height:c.height,framings,viewpoint:pose.index+1,viewpointName:node.name,source:node.src,
+      sourceKind:'training-recreation',locationReference:[25.8415426,-80.2650244],
+      pose:{...pose},capturedAt:new Date().toISOString()};
+  },dispose(){disposed=true;abort.abort();resize?.disconnect();renderer?.dispose();}};
 };

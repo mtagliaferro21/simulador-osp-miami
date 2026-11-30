@@ -1,29 +1,55 @@
-# Fiberlog OSP — real street inspection
+# Fiberlog · Interactive Fielding Assessment
 
-Static training site on GitHub Pages with a SCORM 1.2 package for TalentLMS.
+Three-viewpoint interactive 360° training recreation inspired by E 21st Street,
+Hialeah, near **25.8415426, -80.2650244**. The user accepted recreated imagery.
+The illustrations are not a survey or a verified inventory of the real street.
+The separate Real Location Reference preserves the official Google embed.
 
-## Current experience
+## Student experience
 
-The main route uses only the original Google Street View embed for E 21st Street, Hialeah, near **25.8415426, -80.2650244**. `site-location.js` retains the inspected starting panorama, 859 E 21st St, December 2022, about 13 m from the selected point. Google serves the imagery, attribution, drag, street navigation and zoom. No imagery is downloaded or repackaged. Network access to Google is required; quality is limited by the capture and available resolution.
+- Drag to rotate; click route arrows or Previous / Next to travel between three viewpoints.
+- Mouse wheel and +/- control zoom; Expand Viewer increases working space.
+- Select a utility to inspect its card. The AE fiber closure, access cover and
+  storm inlet cards include Open Detail Camera.
+- Take Photo saves exactly the rendered panorama orientation, without markers.
+- Detail Camera uses the original rectilinear images and caps zoom at 1:1 source
+  sampling. Drag or use arrow keys to frame, then Take Detail Photo.
+- Identify the utility, installation and photo/asset ID; record observations and
+  information requiring verification. Review/delete draft photos in Photo Album.
+- Export Album downloads a ZIP with standalone Album.html, JPEGs, metadata and
+  question response CSV. Album.html prints to PDF without external dependencies.
 
-The viewer fills the available width and most of the viewport height. **Expand Viewer** hides the surrounding header to maximize the viewing area; **Exit Expanded View** restores it. The Google fullscreen control remains available. **Utilities & Questions** opens an optional evidence panel. Its state changes and opening a question do not recreate the iframe or reset the current route. Existing `?view=practice` links open this same real route.
+## Automatic assessment
 
-## Observations, not an invented inventory
+Six accepted photos: context + detail of each of the three target utilities.
+All three viewpoints must have loaded and all four latest question answers must
+be correct. The initial mastery threshold is 100% of these mandatory items.
+Checks: known target framing and margins, detail subject size, native sampling,
+correct category/installation, and minimum completed documentation fields.
+The checks do not semantically interpret free text, perform AI photographic
+quality analysis or certify real-world practical competence.
 
-`site-observations.js` records a visual review near **833 E 21st St**, panorama `DTUFlRTiVORQ0FGZtSjORQ`, one westward Street View step from the start. The review identifies visible wooden poles, equipment consistent with a pole-mounted transformer, lower cables/inline hardware, streetlights and vegetation. The capture date at that reference point is unknown. Review date is not capture date or field verification.
+SCORM reports incomplete until submission, failed for an incomplete rubric,
+and passed only when all requirements pass. Attempts and first/latest question
+results remain available. A successful pass locks further edits. Read-only LMS
+launches cannot create photos or results. Browser-only practice issues no certificate.
+See SCORM_GUIDE.md for TalentLMS certificate and album-delivery configuration.
 
-Fiber versus copper/coax, ownership, capacity and buried networks are unconfirmed. Water, Sanitary Sewer, Stormwater, Gas and UG access structures are explicitly pending verification; this does not establish absence. Observations refer to a fixed reference view, not the current moving camera. This is not a complete/current asset survey. Field identification and utility records are required for that.
+## Data and image limits
 
-The generated 360 route and its placed utility markers have been removed from the active page. Legacy panorama scripts/images remain in Git history/the checkout but are neither loaded nor packaged. Three rectilinear images remain only in clearly labeled reference questions; they are not photographs of verified assets at this site.
+Album images are in IndexedDB scoped by LMS learner ID or anonymous practice.
+They do not sync across devices and are not uploaded to GitHub or stored as
+SCORM suspend_data. Export before clearing browser data. The compact assessment
+and question history are stored through SCORM; a separate TalentLMS file
+assignment is needed for instructor access to the actual album ZIP.
 
-## Tracking and packaging
+Existing panoramas are 1774×887; source detail images are 1672×941. This update
+adds a native-resolution detail camera, not new source photography or invented
+high-resolution pixels. Spherical image geometry can vary between recreated
+viewpoints. Navigation is intentionally limited to three illustrative viewpoints.
 
-Four question IDs, choice texts and answer keys are unchanged. `tracking.js` preserves correct/incorrect submissions, first/latest answers, completion and retry history. GitHub Pages runs anonymous tab-local practice, not centralized instructor reporting. The SCORM package requires an LMS API. See [SCORM_GUIDE.md](SCORM_GUIDE.md) for the target-portal acceptance check and reporting behavior.
+## Development
 
-```sh
-node --test tests/*.test.cjs
-node --check site-observations.js
-python3 scripts/build-scorm.py ../deliverables/Fiberlog_OSP_SCORM12.zip
-```
-
-Browser QA: enlarged viewport, expansion/exit, native street navigation, evidence card, question access and return preserving the panorama. The build validates manifest references and ZIP integrity. GitHub updates do not replace an existing TalentLMS SCORM ZIP.
+Buildless HTML/JS. `node --test tests/*.test.cjs` runs tracking, assessment,
+projection and ZIP tests. Build a SCORM package with:
+`python scripts/build-scorm.py /absolute/path/Fiberlog_OSP_SCORM12.zip`.

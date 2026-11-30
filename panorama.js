@@ -363,6 +363,13 @@ window.createStreetPanorama = function createStreetPanorama(canvas, pins, src, o
   image.src = src;
   return {
     update,
+    capture() {
+      if(!loaded || disposed)return null;
+      clearTimeout(settleTimer);settleTimer=0;
+      cancelAnimationFrame(scheduled);scheduled=0;
+      draw(); // Redraw synchronously before reading WebGL's drawing buffer.
+      return canvas.toDataURL("image/jpeg", .94);
+    },
     dispose() {
       disposed = true;
       cancelAnimationFrame(scheduled);
