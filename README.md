@@ -7,7 +7,7 @@ The separate Real Location Reference preserves the official Google embed.
 
 ## Student experience
 
-- Drag to rotate; click route arrows or Previous / Next to travel between three viewpoints.
+- Drag to rotate; click route arrows or Previous / Next to travel between five viewpoints.
 - Mouse wheel and +/- control zoom; Expand Viewer increases working space.
 - Select a utility to inspect its card. The AE fiber closure, access cover and
   storm inlet cards include Open Detail Camera.
@@ -22,7 +22,7 @@ The separate Real Location Reference preserves the official Google embed.
 ## Automatic assessment
 
 Six accepted photos: context + detail of each of the three target utilities.
-All three viewpoints must have loaded and all four latest question answers must
+All five viewpoints must have loaded and all four latest question answers must
 be correct. The initial mastery threshold is 100% of these mandatory items.
 Checks: known target framing and margins, detail subject size, native sampling,
 correct category/installation, and minimum completed documentation fields.
@@ -46,7 +46,7 @@ assignment is needed for instructor access to the actual album ZIP.
 Existing panoramas are 1774×887; source detail images are 1672×941. This update
 adds a native-resolution detail camera, not new source photography or invented
 high-resolution pixels. Spherical image geometry can vary between recreated
-viewpoints. Navigation is intentionally limited to three illustrative viewpoints.
+viewpoints. Navigation is intentionally limited to five illustrative viewpoints.
 
 ## Development
 
@@ -117,3 +117,5 @@ El visor aislado recibe únicamente comandos de navegación admitidos por
 `simulator/protocol.js`; comunica su orientación para sincronizar botones y zoom.
 Las flechas y marcadores espaciales permanecen sobre la escena. El iframe de
 Google conserva sus controles nativos. No cambian imágenes, evaluación ni SCORM.
+
+Five-point update: two new didactic panoramas add Pad-Mounted Transformer, Telco Pedestal and Telco Handhole. Original visits migrate from indices 0/1/2 to 0/2/4. The album and four existing questions remain available; new submissions require all five visits. Asset positions are illustrative, not verified utility locations.

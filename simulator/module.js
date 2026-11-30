@@ -17,7 +17,7 @@
     document.body.classList.toggle('external-controls',data.externalControls===true);
   }
   function init(data){
-    if(channel||typeof data.channel!=='string'||data.channel.length<16||!P.pose(data.pose))return;
+    if(channel||typeof data.channel!=='string'||data.channel.length<16||!P.pose(data.pose,window.OSP_ILLUSTRATED_ROUTE.length))return;
     const utilities={};
     for(const node of window.OSP_ILLUSTRATED_ROUTE)for(const [id] of node.assets){
       const a=data.utilities?.[id];

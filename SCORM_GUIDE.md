@@ -2,7 +2,7 @@
 
 ## Qué contiene
 
-Recorrido ilustrativo 360° de tres puntos inspirado en E 21st Street, Hialeah,
+Recorrido ilustrativo 360° de cinco puntos inspirado en E 21st Street, Hialeah,
 cerca de 25.8415426, -80.2650244. Incluye instalaciones AE y accesos superficiales
 UG. Es una recreación didáctica aceptada, no un inventario real certificado.
 Conserva las preguntas, los intentos correctos/incorrectos y añade un álbum.
@@ -24,7 +24,7 @@ sustitución. No se modifican desde este proyecto las reglas del certificado.
 
 ## Regla de aprobación automática
 
-1. Visitar los tres puntos del recorrido.
+1. Visitar los cinco puntos del recorrido.
 2. Guardar una toma de contexto y otra de detalle de cada objetivo:
    - AE Fiber Splice Closure: Telco / AE.
    - UG Access Cover: Unverified / UG; su apariencia no confirma el servicio.
@@ -120,3 +120,5 @@ El visor reutiliza un contexto gráfico y las imágenes decodificadas, precarga 
 **Corrección visual del recorrido interactivo (30-11-2026):** se reemplazaron los tres fondos ilustrados para que la vista posterior continúe por la calzada, eliminando el encuentro de cercas y aceras en V. Los marcadores se recalibraron sobre las nuevas imágenes. El visor suaviza únicamente una franja de 2,88° a cada lado del cierre del panorama para reducir diferencias residuales de color; no se modifica la resolución nativa ni se altera la evaluación, los resultados o el álbum.
 
 **Límite del material:** estos fondos siguen siendo recreaciones generadas, no fotografías ni un levantamiento verificado del tramo real. La corrección del cierre no certifica continuidad geométrica métrica entre posiciones ni añade detalle óptico al zoom. La referencia de Google Street View permanece sin cambios.
+
+**Ampliación del recorrido (30-11-2026):** cinco puntos dentro del mismo tramo de referencia; se intercalan dos panoramas didácticos con Pad-Mounted Transformer, Telco Pedestal y Telco Handhole. Las coordenadas orientan el ejercicio y no certifican la ubicación real de esos activos. Se conservan las cuatro preguntas y seis fotografías requeridas; la aprobación requiere visitar los cinco puntos. Las visitas anteriores 1/2/3 se migran a 1/3/5 sin borrar fotografías ni resultados ya emitidos. La interfaz mantiene sus controles a la derecha.

@@ -1,7 +1,7 @@
 "use strict";
 window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVisit=()=>{}, onPose=()=>{}) {
   const nodes = window.OSP_ILLUSTRATED_ROUTE;
-  const numbers = Object.fromEntries(nodes[0].assets.map(([id],i)=>[id,i+1]));
+  const numbers = Object.fromEntries(window.OSP_ROUTE_ASSET_IDS.map((id,i)=>[id,i+1]));
   const pose = saved || {index:0,x:41.5,y:0,zoom:.8};
   pose.zoom = Math.max(.8,Math.min(1.05,pose.zoom));
   pose.index = Math.max(0,Math.min(nodes.length-1,pose.index));
@@ -75,7 +75,7 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVi
     else if(b.hasAttribute('data-route-reset')){pose.x=-(nodes[pose.index].forward[0]/100-.5)*Math.PI*2/.005;pose.y=0;pose.zoom=.8;update();}
     else if(b.hasAttribute('data-route-retry'))mount('.ir-camera');
     else if(b.hasAttribute('data-route-focus')){
-      const anchor=nodes[pose.index].assets.find(a=>a[0]===b.dataset.routeFocus);
+      const anchor=nodes[pose.index].assets.find(a=>a[0]===b.dataset.routeFocus) || (b.dataset.routeFocus==='cover'&&nodes[pose.index].assets.find(a=>a[0]==='telcoCover'));
       if(anchor){pose.x=-(anchor[1]/100-.5)*Math.PI*2/.005;pose.y=(.5-anchor[2]/100)*Math.PI/.005;update();}
     }
   },options);

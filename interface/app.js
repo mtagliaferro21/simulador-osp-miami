@@ -78,13 +78,13 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
     },
     transformer: {
       title: "Pad-Mounted Transformer", service: "Power · Electric Distribution", mark: "POWER", color: "#865200",
-      visible: "Green enclosure on a pad next to the sidewalk. This enclosure houses a distribution transformer in the exercise.",
-      evidence: "Verify the asset number and owner in the power utility’s asset inventory.",
+      visible: "Un gabinete verde sobre una base de concreto representa un Pad-Mounted Transformer en esta recreación.",
+      evidence: "Verifica Asset ID, propietario, requisitos de acceso y planos de Power; la imagen no confirma conexiones UG.",
     },
     telecom: {
       title: "Telco Pedestal", service: "Telco · Telecommunications", mark: "TELCO", color: "#146052",
-      visible: "Aboveground pedestal next to the sidewalk that provides access to telecommunications connections.",
-      evidence: "The exercise inventory confirms the utility type. In the field, check the owner’s label and request drawings to verify connections and duct routes.",
+      visible: "Un pedestal sobre el terreno representa un Telco Pedestal del ejercicio, próximo al Sidewalk.",
+      evidence: "La categoría Telco pertenece al inventario didáctico. En campo, verifica la etiqueta del operador y los registros de conexiones y Duct Routes.",
     },
   };
 
@@ -106,8 +106,8 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
     },
     telcoCover: {
       title: "Telco Handhole", service: "Telco · Telecommunications", mark: "TELCO", color: "#146052",
-      visible: "A rectangular access cover is flush with the grass verge. The exercise inventory identifies it as a Telco handhole.",
-      evidence: "Verify the asset ID and owner in the operator’s inventory. Request duct and connection records before evaluating an OSP tie-in.",
+      visible: "Una tapa rectangular al nivel del césped representa un Telco Handhole del inventario didáctico.",
+      evidence: "Verifica Asset ID y propietario; solicita registros de Ducts y conexiones antes de evaluar un OSP Tie-in. La proximidad al pedestal no demuestra conexión.",
     },
   });
 
@@ -207,13 +207,13 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
       </aside></div>`;
   }
   function overview() {
-    const links = viewpoints[0].assets.map(([id],i)=>`<button class="md-utility-link" style="--utility-color:${utilities[id].color}" type="button" data-utility="${id}"><span class="field-asset-number">${i+1}</span>${escapeHtml(utilities[id].title)}</button>`).join("");
+    const links = window.OSP_ROUTE_ASSET_IDS.map((id,i)=>`<button class="md-utility-link" style="--utility-color:${utilities[id].color}" type="button" data-utility="${id}"><span class="field-asset-number">${i+1}</span>${escapeHtml(utilities[id].title)}</button>`).join("");
     return `${routeTitle()}<div class="field-workspace">
       <div class="field-stage"><div id="ir-route"></div><p id="ir-help" class="field-hint">Arrastra para mirar en 360° · Flechas de la calle para desplazarte · Rueda del mouse para zoom</p></div>
       <aside class="field-sidebar" aria-label="Controles del recorrido de Fielding">
         <div class="field-sidebar-head">
           <p class="field-eyebrow">RECORRIDO DE FIELDING</p>
-          <h2 data-route-point role="status">Punto ${routePose.index+1} de 3</h2>
+          <h2 data-route-point role="status">Punto ${routePose.index+1} de ${window.OSP_ILLUSTRATED_ROUTE.length}</h2>
           <p data-route-name>${escapeHtml(window.OSP_ILLUSTRATED_ROUTE[routePose.index].name)}</p>
           <div class="field-actions"><button class="md-secondary" type="button" data-viewer-command="previous" disabled>Anterior</button><button class="md-secondary" type="button" data-viewer-command="next" disabled>Siguiente</button></div>
           <button class="field-reset" type="button" data-viewer-command="reset" disabled>Restablecer vista</button>
@@ -318,7 +318,7 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
         <div class="md-metric"><strong>${totals.c}</strong><span>Respuestas correctas</span></div>
         <div class="md-metric"><strong>${totals.w}</strong><span>Respuestas incorrectas</span></div>
       </div>
-      <p>Las primeras y últimas respuestas se conservan en el historial. La evaluación final requiere las cuatro últimas respuestas correctas, seis fotografías aceptadas y los tres puntos visitados. Aprobación final: 100%.</p>
+      <p>Las primeras y últimas respuestas se conservan en el historial. La evaluación final requiere las cuatro últimas respuestas correctas, seis fotografías aceptadas y los cinco puntos visitados. Aprobación final: 100%.</p>
       <div class="md-report-table"><table><caption>Totales de respuestas por punto de inspección</caption><thead><tr><th scope="col">Punto de inspección</th><th scope="col">Intentos</th><th scope="col">Correctas</th><th scope="col">Incorrectas</th><th scope="col">Primera respuesta</th><th scope="col">Última respuesta</th></tr></thead>
         <tbody>${rows}</tbody><tfoot><tr><th scope="row">Total de respuestas</th><td>${totals.n}</td><td>${totals.c}</td><td>${totals.w}</td><td colspan="2"></td></tr></tfoot></table></div>
       <div class="md-actions"><button type="button" class="md-secondary" data-open-album>Álbum de fotografías</button><button type="button" class="md-primary" data-export>Descargar resultados CSV</button></div>

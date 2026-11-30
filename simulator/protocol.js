@@ -8,12 +8,12 @@
       data.protocol===name&&data.version===version&&types.includes(data.type)&&
       (channel===undefined||data.channel===channel);
   }
-  function pose(value,count=3){
+  function pose(value,count=5){
     return object(value)&&Number.isInteger(value.index)&&value.index>=0&&value.index<count&&
       ['x','y','zoom'].every(key=>Number.isFinite(value[key]))&&
       Math.abs(value.x)<1e9&&Math.abs(value.y)<=175&&value.zoom>=.8&&value.zoom<=1.05;
   }
-  function photo(value,count=3){
+  function photo(value,count=5){
     return object(value)&&typeof value.dataUrl==='string'&&value.dataUrl.length<=12000000&&
       /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value.dataUrl)&&
       Number.isInteger(value.width)&&value.width>0&&value.width<=4096&&

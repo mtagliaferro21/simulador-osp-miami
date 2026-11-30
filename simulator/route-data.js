@@ -1,5 +1,5 @@
 "use strict";
-// Native 1774 × 887 spherical images; no upscaling or synthetic detail overlays.
+// Native spherical training images; illustrative positions, not a verified field inventory.
 window.OSP_ILLUSTRATED_ROUTE = [
   {
     "name": "Inicio del tramo",
@@ -81,6 +81,85 @@ window.OSP_ILLUSTRATED_ROUTE = [
     ]
   },
   {
+    "name": "Power y Telco · Accesos UG",
+    "src": "./photos/hialeah/route-4.webp?v=20261130-five",
+    "forward": [
+      44.3,
+      62
+    ],
+    "back": [
+      0,
+      62
+    ],
+    "locationReference": [
+      25.84148925,
+      -80.26559175
+    ],
+    "referenceType": "illustrative-route-position",
+    "assets": [
+      [
+        "drain",
+        15.3,
+        81.1
+      ],
+      [
+        "hydrant",
+        23.3,
+        65.1
+      ],
+      [
+        "meter",
+        17,
+        73.6
+      ],
+      [
+        "sewer",
+        32.1,
+        80.8
+      ],
+      [
+        "light",
+        30,
+        46
+      ],
+      [
+        "distribution",
+        75,
+        18
+      ],
+      [
+        "fiber",
+        69,
+        36
+      ],
+      [
+        "splice",
+        79.5,
+        32.4
+      ],
+      [
+        "tree",
+        16.5,
+        40
+      ],
+      [
+        "transformer",
+        73.5,
+        62.2
+      ],
+      [
+        "telecom",
+        85.7,
+        65.3
+      ],
+      [
+        "telcoCover",
+        83.4,
+        75.2
+      ]
+    ]
+  },
+  {
     "name": "Accesos a servicios",
     "src": "./photos/hialeah/route-2.webp?v=20261130-seams",
     "forward": [
@@ -156,6 +235,95 @@ window.OSP_ILLUSTRATED_ROUTE = [
         "tree",
         16.9,
         42
+      ]
+    ]
+  },
+  {
+    "name": "Fibra AE · Transición a UG",
+    "src": "./photos/hialeah/route-5.webp?v=20261130-five",
+    "forward": [
+      44.3,
+      62
+    ],
+    "back": [
+      0,
+      62
+    ],
+    "locationReference": [
+      25.84138175,
+      -80.26672725
+    ],
+    "referenceType": "illustrative-route-position",
+    "assets": [
+      [
+        "drain",
+        17,
+        82
+      ],
+      [
+        "cover",
+        85,
+        76.4
+      ],
+      [
+        "hydrant",
+        23.8,
+        66.8
+      ],
+      [
+        "meter",
+        18,
+        74.9
+      ],
+      [
+        "sewer",
+        35.5,
+        81
+      ],
+      [
+        "light",
+        30.3,
+        46
+      ],
+      [
+        "distribution",
+        80,
+        16.9
+      ],
+      [
+        "fiber",
+        70,
+        34
+      ],
+      [
+        "splice",
+        84.8,
+        31.2
+      ],
+      [
+        "slack",
+        91,
+        35
+      ],
+      [
+        "riser",
+        80.8,
+        63
+      ],
+      [
+        "tree",
+        16.8,
+        40
+      ],
+      [
+        "transformer",
+        24.4,
+        57.5
+      ],
+      [
+        "telecom",
+        17,
+        63.4
       ]
     ]
   },
@@ -240,3 +408,11 @@ window.OSP_ILLUSTRATED_ROUTE = [
   }
 ];
 
+// Stable numbering: existing assets retain their numbers across all viewpoints.
+window.OSP_ROUTE_ASSET_IDS = [...new Set(window.OSP_ILLUSTRATED_ROUTE.flatMap(node=>node.assets.map(([id])=>id)))];
+// Older three-point albums keep their visits at the corresponding original scenes.
+window.OSPRestoreRouteVisits = function(data) {
+  const stored=Array.isArray(data.visited)?data.visited:[];
+  const indices=data.routeVersion===2?stored:stored.filter(n=>Number.isInteger(n)&&n>=0&&n<3).map(n=>n*2);
+  return [...new Set(indices.filter(n=>Number.isInteger(n)&&n>=0&&n<window.OSP_ILLUSTRATED_ROUTE.length))].sort((a,b)=>a-b);
+};

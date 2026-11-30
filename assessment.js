@@ -18,9 +18,9 @@
     add('Documentación completada',(p.assetId||'').trim().length>=3&&(p.observation||'').trim().length>=20&&(p.verification||'').trim().length>=20);
     return {checks,passed:checks.every(c=>c.ok)};
   }
-  function evaluate(photos,visited,questions){
+  function evaluate(photos,visited,questions,routeCount=5){
     const slots=required.map(r=>({...r,passed:photos.some(p=>p.asset===r.id&&p.kind===r.kind&&assessPhoto(p).passed)}));
-    const routeComplete=[0,1,2].every(n=>visited.includes(n));
+    const routeComplete=Number.isInteger(routeCount)&&routeCount>0&&Array.from({length:routeCount},(_,i)=>i).every(n=>visited.includes(n));
     const questionsComplete=questions.length>0&&questions.every(q=>q.correct);
     const score=Math.round(100*(slots.filter(s=>s.passed).length+questions.filter(q=>q.correct).length)/(slots.length+questions.length));
     return {passed:routeComplete&&questionsComplete&&slots.every(s=>s.passed),score,slots,routeComplete,questionsComplete,acceptedPhotos:slots.filter(s=>s.passed).length};
