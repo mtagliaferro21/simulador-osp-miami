@@ -45,3 +45,8 @@ The four graded question IDs, answer choices and scoring remain unchanged. The n
 A shared mode bar connects the real 360° Street Route, Illustrated Exercises and UG / AE Close-ups. The Google iframe stays mounted while hidden so inspecting a question or illustration does not reset the learner's current street position or view. Only Return to Start deliberately reloads the starting panorama. Drag to rotate, click the native street arrows to move in either direction, and use the mouse wheel or native +/− controls to zoom.
 
 Illustrated images remain flat inspection photographs. Their fitted size and zoom cap account for natural image width, displayed width and device-pixel ratio, preventing enlargement beyond available source pixels. The real Google viewer controls its own imagery resolution and loading; the application cannot guarantee sharpness at every zoom level or during tile downloads.
+
+
+### Simplificación solicitada — 30-11-2026
+
+Se eliminó la sección UG / AE Close-ups, incluido su visor, navegación Previous / Next y controles de zoom. Permanecen 360° Street Route e Illustrated Exercises, con sus fichas de utilidades, imágenes de detalle y las cuatro preguntas con registro de intentos. El movimiento y zoom del recorrido real siguen disponibles en Street View. Esta nota sustituye las instrucciones anteriores de acceso a UG / AE Close-ups.

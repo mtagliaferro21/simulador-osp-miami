@@ -341,9 +341,6 @@ const stops = [
     {photo:"./photos/hialeah/drain.webp",name:"UG · Stormwater Surface Access",alt:"Close-up of a storm inlet and water meter box.",assets:[["drain",47,74],["meter",71,20]]},
     {photo:"./photos/hialeah/tree.webp",name:"Site Features · Tree & Streetlight",alt:"Tree and streetlight beside the sidewalk in the recreated Hialeah streetscape.",assets:[["tree",44,65],["light",70,49]]}
   ];
-  let panorama;
-  const minZoom = .9;
-  const maxZoom = 2.4;
   const tracker = window.createOSPTracking(stops, window.OSP_TRACKING_CONFIG || {});
   const site = window.OSP_SITE_LOCATION;
   const resumed = tracker.snapshot();
@@ -351,9 +348,8 @@ const stops = [
     view: "realStreet", active: 0, selected: null,
     answers: Object.fromEntries(stops.flatMap((stop, i) => resumed.rows[i].n ? [[stop.id, resumed.rows[i].last]] : [])),
     retrying: false, questionStarted: Date.now(),
-    viewpoint: 0, lookX: 0, lookY: 0, zoom: 1, backTo: "realStreet", streetPanel: "assets",
+    backTo: "realStreet",
   };
-  let drag = null;
   const root = document.querySelector("#recorrido");
   const utilityDialog = root.querySelector(".md-utility-dialog");
   let transitionTimer;
@@ -376,7 +372,6 @@ const stops = [
     return `<nav class="md-route-modes" aria-label="Inspection view">
       <button class="md-secondary" type="button" data-view="realStreet" aria-pressed="${active === "realStreet"}">360° Street Route</button>
       <button class="md-secondary" type="button" data-view="overview" aria-pressed="${active === "overview"}">Illustrated Exercises</button>
-      <button class="md-secondary" type="button" data-view="street" aria-pressed="${active === "street"}">UG / AE Close-ups</button>
     </nav>`;
   }
 
@@ -409,57 +404,6 @@ const stops = [
       <h2>Inspection Questions</h2><div class="md-site-questions">${stops.map((stop,i)=>`<button class="md-secondary" type="button" data-open="${i}">${escapeHtml(stop.title)}${stop.id in state.answers ? " ✓" : ""}</button>`).join("")}</div>`;
   }
 
-  function streetView() {
-    const current = viewpoints[state.viewpoint];
-    const first = state.viewpoint === 0;
-    const last = state.viewpoint === viewpoints.length - 1;
-    const pins = current.assets.map(([id, x, y]) => {
-      const asset = utilities[id];
-      return `<button type="button" class="md-utility-pin" style="left:${x}%;top:${y}%;--utility-color:${asset.color}"
-        data-utility="${id}" aria-label="${escapeHtml("Identify " + asset.title)}">${asset.mark}</button>`;
-    }).join("");
-    const utilityLinks = current.assets.map(([id]) => {
-      const asset = utilities[id];
-      return `<button type="button" class="md-utility-link" style="--utility-color:${asset.color}"
-        data-utility="${id}">${escapeHtml(asset.title)}</button>`;
-    }).join("");
-    const activities = stops.map((stop, index) => `
-      <button class="md-secondary" type="button" data-open="${index}">${escapeHtml(stop.title)}${stop.id in state.answers ? " ✓" : ""}</button>`).join("");
-    return `<div class="md-street-head"><h1 tabindex="-1">Hialeah · Illustrated Asset Inspection</h1>
-      <button class="md-secondary" type="button" data-view="overview">Overview</button></div>
-      ${routeModes("street")}
-      <p id="md-street-guide">Scroll to zoom, drag to pan and select an asset. For 360° movement along the real street, select 360° Street Route.</p>
-      <div class="md-street-layout">
-        <div class="md-street-camera" data-point="${state.viewpoint}" tabindex="0" role="group" aria-label="Route Viewer" aria-describedby="md-street-guide md-street-point">
-          <div class="md-street-world"><img draggable="false" src="${current.photo}" alt="${escapeHtml(current.alt)}">${pins}</div>
-          <div class="md-zoom" role="group" aria-label="Image Zoom">
-            <button type="button" data-zoom-step="-1" aria-label="Zoom Out">−</button>
-            <output aria-label="Zoom Level" aria-live="off"></output>
-            <button type="button" data-zoom-step="1" aria-label="Zoom In">+</button>
-          </div>
-          <span class="md-street-caption">Illustrative recreation · UG & AE</span>
-        </div>
-        <div class="md-street-bar">
-          <button class="md-secondary" type="button" data-move="-1" ${first ? "disabled" : ""}>← Previous</button>
-          <span class="md-street-index" id="md-street-point" role="status">Detail ${state.viewpoint + 1} of ${viewpoints.length} · ${escapeHtml(current.name)}</span>
-          <button class="md-secondary" type="button" data-move="1" ${last ? "disabled" : ""}>Next →</button>
-          <button class="md-secondary" type="button" data-center>Reset View</button>
-        </div>
-        <div class="md-zoom-note" role="status" aria-live="polite"></div>
-        <div class="md-street-tools">
-          <div class="md-tool-options" role="group" aria-label="Street View tools">
-            <button type="button" class="md-secondary" data-street-panel="assets" aria-controls="md-visible-assets" aria-pressed="${state.streetPanel === "assets"}">Visible Assets</button>
-            <button type="button" class="md-secondary" data-street-panel="tasks" aria-controls="md-inspection-tasks" aria-pressed="${state.streetPanel === "tasks"}">Inspection Tasks</button>
-            ${summaryButton()}
-          </div>
-          <div id="md-visible-assets" class="md-utility-links" role="group" aria-label="Visible Assets" ${state.streetPanel === "assets" ? "" : "hidden"}>
-            ${utilityLinks || '<p class="md-empty-assets">Advance to the next viewpoint to inspect more assets.</p>'}
-          </div>
-          <div id="md-inspection-tasks" class="md-street-activities" role="group" aria-label="Inspection Tasks" ${state.streetPanel === "tasks" ? "" : "hidden"}>${activities}</div>
-        </div>
-      </div>`;
-  }
-
   function openUtility(id) {
     const asset = utilities[id];
     utilityDialog.innerHTML = `<div class="md-utility-top">
@@ -471,83 +415,6 @@ const stops = [
       <dt>Evidence to Verify</dt><dd>${escapeHtml(asset.evidence)}</dd></dl>
       ${asset.exercise === undefined ? "" : `<button type="button" class="md-primary" data-open="${asset.exercise}">Go to Question</button>`}`;
     utilityDialog.showModal();
-  }
-
-  function setLook(x, y) {
-    const camera = root.querySelector(".md-street-camera");
-    if (!camera) return;
-    if (panorama) {
-      state.lookX = x;
-      state.lookY = Math.max(-230, Math.min(230, y));
-      panorama.update(state.lookX, state.lookY, state.zoom);
-      return;
-    }
-    const world = camera.querySelector(".md-street-world");
-    const scale = Math.max(1, state.zoom);
-    const limitX = Math.max(0, (world.clientWidth * scale - camera.clientWidth) / 2);
-    const limitY = Math.max(0, (world.clientHeight * scale - camera.clientHeight) / 2);
-    world.style.setProperty("--look-scale", scale);
-    state.lookX = Math.max(-limitX, Math.min(limitX, x));
-    state.lookY = Math.max(-limitY, Math.min(limitY, y));
-    world.style.setProperty("--look-x", `${state.lookX}px`);
-    world.style.setProperty("--look-y", `${state.lookY}px`);
-  }
-
-  function updateZoomControls(camera) {
-    const minimum = panorama ? minZoom : 1;
-    camera.querySelector(".md-zoom output").textContent = `${Math.round(state.zoom * 100)}%`;
-    camera.querySelector('[data-zoom-step="-1"]').disabled = state.zoom <= minimum;
-    const limited = state.zoom >= imageZoomLimit(camera) - .001;
-    camera.querySelector('[data-zoom-step="1"]').disabled = limited;
-    root.querySelector(".md-zoom-note").textContent = limited ? "Image detail limit reached · Open the next close-up for another inspection view." : "Zoom is limited to the image’s available detail.";
-  }
-
-  function imageZoomLimit(camera) {
-    const world = camera.querySelector(".md-street-world");
-    const img = world.querySelector("img");
-    const pixels = img.naturalWidth || 1672;
-    return Math.max(1, Math.min(maxZoom, pixels / Math.max(1, world.clientWidth * (window.devicePixelRatio || 1))));
-  }
-
-  function fitStreetImage() {
-    const camera = root.querySelector(".md-street-camera");
-    if (!camera || state.view !== "street") return;
-    const world = camera.querySelector(".md-street-world");
-    const img = world.querySelector("img");
-    world.style.setProperty("--native-width", `${(img.naturalWidth || 1672) / (window.devicePixelRatio || 1)}px`);
-    setZoom(state.zoom);
-  }
-
-  function setZoom(magnification, x = state.lookX, y = state.lookY) {
-    const camera = root.querySelector(".md-street-camera");
-    const minimum = panorama ? minZoom : 1;
-    state.zoom = Math.max(minimum, Math.min(imageZoomLimit(camera), magnification));
-    updateZoomControls(camera);
-    setLook(x, y);
-  }
-
-  function resetView() {
-    const { initialLookX = 0, initialLookY = 0 } = viewpoints[state.viewpoint];
-    setZoom(1, initialLookX, initialLookY);
-  }
-
-  function moveStreet(direction) {
-    const next = state.viewpoint + direction;
-    if (next < 0 || next >= viewpoints.length) return;
-    state.viewpoint = next;
-    state.zoom = 1;
-    state.lookX = viewpoints[next].initialLookX ?? 0;
-    state.lookY = viewpoints[next].initialLookY ?? 0;
-    drag = null;
-    render(".md-street-camera");
-  }
-
-  function descent(stop) {
-    return `<h1 tabindex="-1">Close-up · ${escapeHtml(stop.title)}</h1>
-      <figure class="md-viewer md-transition md-target-${state.active}">
-        <img src="${street}" alt="Street overview before opening the close-up view.">
-      </figure>
-      <button type="button" class="md-secondary" data-view="stop">Skip Animation</button>`;
   }
 
   function stopView(stop) {
@@ -570,7 +437,7 @@ const stops = [
         <button type="button" class="md-secondary" data-try-again ${locked ? "disabled" : ""}>Try Again</button>
         <button type="button" class="md-primary" data-next>${Object.keys(state.answers).length === stops.length ? "View Inspection Summary" : "Next Unanswered Stop"}</button>
       </div>` : "";
-    return `<button type="button" class="md-back" data-view="${state.backTo}">${state.backTo === "realStreet" ? "← Back to Real Street View" : state.backTo === "street" ? "← Back to Illustrated View" : "← Overview"}</button>
+    return `<button type="button" class="md-back" data-view="${state.backTo}">${state.backTo === "realStreet" ? "← Back to Real Street View" : "← Overview"}</button>
       <h1 tabindex="-1">${escapeHtml(stop.id + " · " + stop.title)}</h1>
       <p class="md-example-note">Site-inspired Hialeah exercise. Asset locations and utility ownership are illustrative, not verified site records.</p>
       <div class="md-grid">
@@ -625,10 +492,8 @@ const stops = [
   }
 
   function render(focusSelector) {
-    panorama?.dispose();
-    panorama = null;
     const stop = stops[state.active];
-    const views = { overview, realStreet: realStreetView, street: streetView, descent, stop: stopView, summary };
+    const views = { overview, realStreet: realStreetView, stop: stopView, summary };
     const realContent = root.querySelector("#md-real-content");
     const practiceContent = root.querySelector("#md-practice-content");
     const isReal = state.view === "realStreet";
@@ -644,11 +509,7 @@ const stops = [
     });
     root.querySelector(".md-progress").textContent = `${Object.keys(state.answers).length} of ${stops.length} stops answered`;
     updateTrackingStatus();
-    if (state.view === "street") {
-      fitStreetImage();
-      content.querySelector(".md-street-world img").addEventListener("load", fitStreetImage, { once: true });
-    }
-    if (focusSelector) content.querySelector(focusSelector)?.focus({ preventScroll: state.view === "street" });
+    if (focusSelector) content.querySelector(focusSelector)?.focus();
   }
 
   function updateTrackingStatus() {
@@ -663,14 +524,13 @@ const stops = [
 
   function navigate(view) {
     clearTimeout(transitionTimer);
-    drag = null;
     state.view = view;
     render("h1");
-    if (view === "street" || view === "realStreet" || view === "overview") window.scrollTo(0, 0);
+    if (view === "realStreet" || view === "overview") window.scrollTo(0, 0);
   }
 
   function openStop(index) {
-    if (["street", "realStreet", "overview"].includes(state.view)) state.backTo = state.view;
+    if (["realStreet", "overview"].includes(state.view)) state.backTo = state.view;
     state.active = index;
     state.selected = null;
     state.retrying = false;
@@ -693,19 +553,6 @@ const stops = [
       navigate(button.dataset.view);
     } else if ("siteStart" in button.dataset) {
       root.querySelector(".md-real-viewer iframe").src = site.embedUrl;
-    } else if ("move" in button.dataset) {
-      moveStreet(Number(button.dataset.move));
-    } else if ("streetPanel" in button.dataset) {
-      state.streetPanel = button.dataset.streetPanel;
-      root.querySelectorAll("[data-street-panel]").forEach(option =>
-        option.setAttribute("aria-pressed", String(option === button)));
-      root.querySelector("#md-visible-assets").hidden = state.streetPanel !== "assets";
-      root.querySelector("#md-inspection-tasks").hidden = state.streetPanel !== "tasks";
-      setLook(state.lookX, state.lookY);
-    } else if ("zoomStep" in button.dataset) {
-      setZoom(state.zoom * (1.15 ** Number(button.dataset.zoomStep)));
-    } else if ("center" in button.dataset) {
-      resetView();
     } else if ("tryAgain" in button.dataset) {
       const t = tracker.snapshot();
       if (t.blocked || t.readonly || t.pending || t.error || t.finished) return;
@@ -723,11 +570,6 @@ const stops = [
       link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     } else if ("restart" in button.dataset) {
       state.retrying = false;
-      state.streetPanel = "assets";
-      state.viewpoint = 0;
-      state.lookX = 0;
-      state.lookY = 0;
-      state.zoom = 1;
       state.selected = null;
       navigate("overview");
     } else if ("next" in button.dataset) {
@@ -756,55 +598,6 @@ const stops = [
     const bounds = utilityDialog.getBoundingClientRect();
     if (event.clientX < bounds.left || event.clientX > bounds.right ||
         event.clientY < bounds.top || event.clientY > bounds.bottom) utilityDialog.close();
-  });
-
-  root.addEventListener("pointerdown", event => {
-    const camera = event.target.closest(".md-street-camera");
-    if (!camera || event.target.closest("button") || event.button !== 0 || !event.isPrimary) return;
-    drag = { id: event.pointerId, x: event.clientX - state.lookX, y: event.clientY - state.lookY };
-    camera.setPointerCapture(event.pointerId);
-  });
-
-  root.addEventListener("pointermove", event => {
-    if (drag?.id !== event.pointerId) return;
-    setLook(event.clientX - drag.x, event.clientY - drag.y);
-  });
-
-  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-    root.addEventListener(type, event => {
-      if (drag?.id === event.pointerId) drag = null;
-    });
-  }
-
-  root.addEventListener("wheel", event => {
-    const camera = event.target.closest(".md-street-camera");
-    if (!camera || event.ctrlKey || event.metaKey) return;
-    const mode = event.deltaMode;
-    if (!event.deltaY) return;
-    event.preventDefault();
-    const unit = mode === 1 ? 16 : mode === 2 ? camera.clientHeight : 1;
-    const delta = Math.max(-160, Math.min(160, event.deltaY * unit));
-    setZoom(state.zoom * Math.exp(-delta * .0015));
-  }, { passive: false });
-
-  root.addEventListener("keydown", event => {
-    if (!event.target.matches(".md-street-camera")) return;
-    const key = event.key;
-    if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "+", "=", "-"].includes(key)) return;
-    event.preventDefault();
-    if (key === "ArrowUp") moveStreet(1);
-    if (key === "ArrowDown") moveStreet(-1);
-    if (key === "ArrowLeft") setLook(state.lookX + 40, state.lookY);
-    if (key === "ArrowRight") setLook(state.lookX - 40, state.lookY);
-    if (key === "PageUp") setLook(state.lookX, state.lookY + 40);
-    if (key === "PageDown") setLook(state.lookX, state.lookY - 40);
-    if (key === "Home") resetView();
-    if (key === "+" || key === "=") setZoom(state.zoom * 1.15);
-    if (key === "-") setZoom(state.zoom / 1.15);
-  });
-
-  window.addEventListener("resize", () => {
-    if (state.view === "street") fitStreetImage();
   });
 
   root.addEventListener("change", event => {

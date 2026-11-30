@@ -91,3 +91,8 @@ Se mantienen las cuatro preguntas y sus identificadores para conservar la compat
 Use **360° Street Route** para recorrer la calle real: arrastre para girar, haga clic en las flechas sobre el pavimento para avanzar o retroceder y use la rueda del mouse o +/− para acercar y alejar. Puede cambiar a **Illustrated Exercises** o **UG / AE Close-ups** y regresar sin reiniciar la posición del recorrido durante la sesión. **Return to Start** sí restablece el punto inicial.
 
 El zoom de las ilustraciones se limita según los píxeles originales y la densidad de la pantalla. La nitidez del recorrido real depende de la captura y de la carga de Google Street View; no se promete zoom ilimitado sin pérdida de detalle. Esta actualización mantiene las preguntas, sus identificadores y el registro de intentos.
+
+
+### Simplificación solicitada — 30-11-2026
+
+Se eliminó la sección UG / AE Close-ups, incluido su visor, navegación Previous / Next y controles de zoom. Permanecen 360° Street Route e Illustrated Exercises, con sus fichas de utilidades, imágenes de detalle y las cuatro preguntas con registro de intentos. El movimiento y zoom del recorrido real siguen disponibles en Street View. Esta nota sustituye las instrucciones anteriores de acceso a UG / AE Close-ups.
