@@ -85,3 +85,12 @@ conserva en suspend_data; las imágenes no ocupan su límite de 4096 caracteres.
 - https://help.talentlms.com/hc/en-us/articles/9651377683100-How-to-set-completion-rules-for-courses-in-TalentLMS
 - https://help.talentlms.com/hc/en-us/articles/28365179031580-SCORM-scoring-and-reporting-issues-and-how-to-resolve-them
 - https://help.talentlms.com/hc/en-us/articles/9651387967004-How-to-work-with-assignments-in-TalentLMS
+
+
+## Revisión del documento de observaciones — 30 de noviembre de 2026
+
+- Interfaz, preguntas, álbum y reportes en español, conservando terminología técnica inglesa. Los textos canónicos de seguimiento y sus índices de respuesta permanecen iguales; se conserva la revisión SCORM y el historial de intentos.
+- Tramo de referencia: inicio `25.8415426, -80.2650244`; final `25.841381830009166, -80.26737670529684`. Los tres puntos son posiciones ilustrativas, no capturas georreferenciadas ni un levantamiento de los activos reales.
+- Panoramas reemplazados, con ancho vial visual revisado y conjunto Telco inferior (cable, Splice Closure, Slack Storage y Riser) visible en los tres puntos. Marcador 8 recalibrado sobre el cable inferior.
+- Imágenes de panorama conservadas a su resolución nativa real, **1774 × 887**, con WebP sin pérdida. No se presentan como 4K ni se amplían los archivos artificialmente. La resolución limita el detalle visible al acercar; las cámaras de detalle mantienen su límite de muestreo nativo.
+- Se conservan las preguntas, los IDs, los criterios de aprobación, el álbum y la exportación. Las notas y fotografías ya guardadas por el alumno no se traducen ni modifican.

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en-US">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OSP Simulator · E 21st Street, Hialeah</title>
+<title>Simulador OSP · E 21st Street, Hialeah</title>
 <style>
 body { margin: 0; }
 .md-simulator{min-height:100vh;min-height:100dvh;background:#f3f7fa;color:#0b2545;font:16px/1.5 system-ui,sans-serif}
@@ -196,15 +196,16 @@ body { margin: 0; }
 .ir-expanded .ir-camera{height:calc(100dvh - 130px);min-height:260px}
 @media(max-width:600px){.md-content[data-view="overview"]{padding:8px}.ir-camera{height:52dvh;min-height:300px}.ir-expanded .ir-camera{height:calc(100dvh - 210px)}}
 </style>
-<link rel="stylesheet" href="./photo-album.css?v=20261130-album">
-<script src="./assessment.js?v=20261130-album" defer></script>
-<script src="./album-zip.js?v=20261130-album" defer></script>
-<script src="./photo-album.js?v=20261130-album" defer></script>
-<script src="./panorama.js?v=20261130-illustrated360" defer></script>
-<script src="./illustrated-route.js?v=20261130-illustrated360" defer></script>
-<script src="./site-location.js?v=20261130-hialeah" defer></script>
-<script src="./tracking-config.js?v=20261127-tracking" defer></script>
-<script src="./tracking.js?v=20261127-tracking" defer></script>
+<link rel="stylesheet" href="./photo-album.css?v=20261130-review">
+<script src="./locale-es.js?v=20261130-review" defer></script>
+<script src="./assessment.js?v=20261130-review" defer></script>
+<script src="./album-zip.js?v=20261130-review" defer></script>
+<script src="./photo-album.js?v=20261130-review" defer></script>
+<script src="./panorama.js?v=20261130-review" defer></script>
+<script src="./illustrated-route.js?v=20261130-review" defer></script>
+<script src="./site-location.js?v=20261130-review" defer></script>
+<script src="./tracking-config.js?v=20261130-review" defer></script>
+<script src="./tracking.js?v=20261130-review" defer></script>
 
 
 </head>
@@ -212,14 +213,14 @@ body { margin: 0; }
 <main id="recorrido" class="md-simulator">
   <header class="md-header">
     <img alt="Fiberlog">
-    <span>OSP Visual Inspection</span>
+    <span>Inspección visual OSP</span>
     <span class="md-progress" role="status"></span>
   </header>
   <div class="md-tracking" role="status" aria-live="polite"></div>
   <section class="md-content" id="md-real-content" data-view="realStreet" hidden></section>
   <section class="md-content" id="md-practice-content"></section>
   <dialog class="md-utility-dialog" aria-labelledby="md-utility-title"></dialog>
-  <noscript>Enable JavaScript to open the inspection route.</noscript>
+  <noscript>Activa JavaScript para abrir el recorrido.</noscript>
 </main>
 
 
@@ -242,7 +243,7 @@ function startSimulator() {
 const brand = "./datos/fiberlog.png";
 const street = "./photos/hialeah/overview.webp";
 
-const stops = [
+const canonicalStops = [
   {
     id: "DR-01", title: "Storm Drain Inlet", photo: "./photos/hialeah/drain.webp",
     alt: "Storm drain grate flush with the gutter next to the curb.",
@@ -284,32 +285,33 @@ const stops = [
     action: "Contact the owner and request the attachment requirements.",
   },
 ];
+const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map(([key,value]) => [key, Array.isArray(value) ? value.map(window.OSPTranslate) : typeof value === "string" ? window.OSPTranslate(value) : value])));
   // Utility types and supporting evidence used in the training exercise.
   const utilities = {
     drain: {
       title: "Storm Drain Inlet", service: "Stormwater", mark: "STORM", color: "#315169", exercise: 0,
-      visible: "A grate next to the curb collects roadway runoff.",
-      evidence: "Check the stormwater asset inventory to confirm the connection, pipe alignment, and elevations.",
+      visible: "Una rejilla junto al Curb recoge la escorrentía de la calzada.",
+      evidence: "Consulta el inventario de Stormwater para confirmar la conexión, el alineamiento de tuberías y las elevaciones.",
     },
     cover: {
-      title: "Access Cover", service: "Utility Type Unverified", mark: "UNK", color: "#475569", exercise: 1,
-      visible: "Rectangular cover consistent with a handhole. The cover marking is illegible.",
-      evidence: "Check the access structure’s identification against the operator’s drawings or asset inventory.",
+      title: "Access Cover", service: "Tipo de servicio por verificar", mark: "UNK", color: "#475569", exercise: 1,
+      visible: "Tapa rectangular compatible con un Handhole. Su identificación no es legible.",
+      evidence: "Contrasta la identificación de la estructura de acceso con los planos o inventario del operador.",
     },
     light: {
       title: "Streetlight Pole", service: "Power · Street Lighting", mark: "POWER", color: "#865200", exercise: 3,
-      visible: "Pole with a mast arm and luminaire for roadway lighting.",
-      evidence: "The exercise identifies this pole as a street lighting asset. Verify the asset tag, owner, and attachment authorization before considering it for OSP use.",
+      visible: "Poste con Mast Arm y luminaria para alumbrado vial.",
+      evidence: "El ejercicio identifica este poste como alumbrado vial. Verifica el Asset Tag, propietario y autorización de Attachment antes de considerar su uso OSP.",
     },
     hydrant: {
       title: "Fire Hydrant", service: "Water · Potable Water", mark: "WATER", color: "#075985",
-      visible: "Aboveground hydrant in the grass verge on the left side of the street.",
-      evidence: "The exercise inventory links this hydrant to the potable water system. For field verification, request the asset ID and water system drawings.",
+      visible: "Fire Hydrant sobre la franja de césped del lado izquierdo de la calle.",
+      evidence: "El inventario del ejercicio vincula este Fire Hydrant al sistema Water. Para verificarlo en campo, solicita el Asset ID y los planos del sistema.",
     },
     sewer: {
       title: "Sanitary Sewer Manhole", service: "Sewer · Sanitary Sewer", mark: "SEWER", color: "#6b3b79",
-      visible: "Round manhole cover flush with the roadway.",
-      evidence: "The exercise inventory identifies this as a sanitary sewer manhole. In the field, verify its asset ID and system classification against the operator’s records.",
+      visible: "Tapa circular de Manhole al nivel de la calzada.",
+      evidence: "El ejercicio lo identifica como Sanitary Sewer Manhole. En campo, verifica el Asset ID y la clasificación del sistema con los registros del operador.",
     },
     transformer: {
       title: "Pad-Mounted Transformer", service: "Power · Electric Distribution", mark: "POWER", color: "#865200",
@@ -336,8 +338,8 @@ const stops = [
     },
     distribution: {
       title: "Overhead Distribution Pole", service: "Power · Electric Distribution", mark: "POWER", color: "#865200",
-      visible: "A wood pole supports a crossarm, insulators, and overhead conductors.",
-      evidence: "Verify the pole ID, owner, and documented attachments. Request applicable clearance and attachment requirements from the owner.",
+      visible: "Un poste de madera sostiene un Crossarm, aisladores y conductores Power aéreos.",
+      evidence: "Verifica el Pole ID, propietario y Attachments documentados. Solicita al propietario los requisitos de Clearance y Attachment aplicables.",
     },
     telcoCover: {
       title: "Telco Handhole", service: "Telco · Telecommunications", mark: "TELCO", color: "#146052",
@@ -349,23 +351,23 @@ const stops = [
   // All positions below belong to generated, site-inspired training images.
   Object.assign(utilities, {
     fiber: {title:"Lashed Fiber-Optic Cable",service:"Telco · AE",mark:"FIBER",color:"#146052",photo:"fiber",
-      visible:"The lower communications cable is supported on a messenger strand. In this exercise it represents aerial fiber; the upper crossarm carries Power conductors.",
-      evidence:"Cable appearance alone does not confirm fiber or ownership. Verify cable tags, operator records, attachment heights and applicable clearance requirements."},
+      visible:"El cable inferior de comunicaciones se apoya en un Messenger Strand. En este ejercicio representa fibra AE; el Crossarm superior sostiene los conductores Power.",
+      evidence:"La apariencia del cable no confirma que sea fibra ni su propietario. Verifica Cable Tags, registros del operador, Attachment Heights y requisitos de Clearance."},
     splice: {title:"Fiber Splice Closure",service:"Telco · AE",mark:"SPLICE",color:"#146052",photo:"fiber",
-      visible:"A sealed black closure is attached beside the pole in the communications space. It houses fiber splices in this illustrative exercise.",
-      evidence:"Verify the closure ID, operator, splice records and cable routing. A visible closure does not establish spare capacity or permission to connect."},
+      visible:"Un Splice Closure negro y sellado se ubica junto al poste, en el espacio de comunicaciones. En este ejercicio aloja los empalmes de fibra.",
+      evidence:"Verifica el Closure ID, operador, registros de empalme y ruta del cable. Un Closure visible no confirma capacidad disponible ni permiso de conexión."},
     slack: {title:"Fiber Slack Storage",service:"Telco · AE",mark:"SLACK",color:"#146052",photo:"fiber",
-      visible:"An organized loop stores additional cable length near the splice closure.",
-      evidence:"Verify the operator's slack-storage hardware, minimum bend radius and support requirements. Do not estimate usable spare fiber from a photograph."},
+      visible:"Un lazo organizado de Slack Storage conserva longitud adicional de cable junto al Splice Closure.",
+      evidence:"Verifica el hardware de Slack Storage, el radio mínimo de curvatura y los soportes requeridos por el operador. No estimes fibra disponible a partir de una fotografía."},
     riser: {title:"AE-to-UG Riser",service:"Telco · AE / UG",mark:"RISER",color:"#146052",photo:"handhole",
-      visible:"A protective conduit runs down the wood pole and enters the ground beside a closed access structure. The buried route is not visible.",
-      evidence:"Verify cable continuity, conduit route, handhole connection and depth in records or authorized field verification. Proximity alone does not prove connectivity."},
+      visible:"Un Riser protector desciende por el poste y entra al terreno junto a una estructura de acceso cerrada. La ruta enterrada no es visible.",
+      evidence:"Verifica la continuidad del cable, ruta del Conduit, conexión al Handhole y profundidad mediante registros o verificación de campo autorizada. La proximidad no demuestra conexión."},
     meter: {title:"Water Meter Box",service:"Water · UG Access",mark:"WATER",color:"#075985",
-      visible:"A small rectangular box in the left verge represents water-meter access in this exercise.",
-      evidence:"Verify the cover markings, asset ID and water service records. The illustration does not establish the buried service alignment or depth."},
-    tree: {title:"Tree",service:"Site Feature · Vegetation",mark:"TREE",color:"#476b43",photo:"tree",exercise:2,
-      visible:"A tree stands beside the sidewalk and grass verge.",
-      evidence:"Verify tree protection requirements, access and the excavation work envelope before planning underground construction."}
+      visible:"Una caja rectangular pequeña en la franja izquierda representa el acceso al Water Meter del ejercicio.",
+      evidence:"Verifica las marcas de la tapa, Asset ID y registros de Water. La ilustración no establece el alineamiento ni la profundidad del servicio enterrado."},
+    tree: {title:"Tree",service:"Elemento del entorno · Vegetación",mark:"TREE",color:"#476b43",photo:"tree",exercise:2,
+      visible:"Un árbol se encuentra junto al Sidewalk y la franja de césped.",
+      evidence:"Verifica los requisitos de protección del árbol, el acceso y la Work Envelope de excavación antes de planificar obras UG."}
   });
   utilities.drain.photo="drain";
   utilities.cover.photo="handhole";
@@ -380,7 +382,7 @@ const stops = [
     {photo:"./photos/hialeah/drain.webp",name:"UG · Stormwater Surface Access",alt:"Close-up of a storm inlet and water meter box.",assets:[["drain",47,74],["meter",71,20]]},
     {photo:"./photos/hialeah/tree.webp",name:"Site Features · Tree & Streetlight",alt:"Tree and streetlight beside the sidewalk in the recreated Hialeah streetscape.",assets:[["tree",44,65],["light",70,49]]}
   ];
-  const tracker = window.createOSPTracking(stops, window.OSP_TRACKING_CONFIG || {});
+  const tracker = window.createOSPTracking(canonicalStops, window.OSP_TRACKING_CONFIG || {});
   const site = window.OSP_SITE_LOCATION;
   const resumed = tracker.snapshot();
   const state = {
@@ -394,7 +396,7 @@ const stops = [
   const utilityDialog = root.querySelector(".md-utility-dialog");
   let transitionTimer;
   let illustratedRoute;
-  const routePose = {index:0,x:58,y:-12,zoom:1};
+  const routePose = {index:0,x:41.5,y:-12,zoom:1};
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, character =>
@@ -407,63 +409,64 @@ const stops = [
   }
 
   function summaryButton() {
-    return '<button type="button" class="md-secondary" data-view="summary">View Results</button>';
+    return '<button type="button" class="md-secondary" data-view="summary">Ver resultados</button>';
   }
 
   function routeModes(active) {
-    return `<nav class="md-route-modes" aria-label="Inspection view">
-      <button class="md-secondary" type="button" data-view="realStreet" aria-pressed="${active === "realStreet"}">Real Location Reference</button>
-      <button class="md-secondary" type="button" data-view="overview" aria-pressed="${active === "overview"}">Interactive Fielding Route</button>
+    return `<nav class="md-route-modes" aria-label="Vista de inspección">
+      <button class="md-secondary" type="button" data-view="realStreet" aria-pressed="${active === "realStreet"}">Referencia de ubicación real</button>
+      <button class="md-secondary" type="button" data-view="overview" aria-pressed="${active === "overview"}">Recorrido interactivo de Fielding</button>
     </nav>`;
   }
 
   function realStreetView() {
     const tasks = stops.map((stop, i) => `<button class="md-secondary" type="button" data-open="${i}">${escapeHtml(stop.title)}${stop.id in state.answers ? " ✓" : ""}</button>`).join("");
-    return `<div class="md-site-title"><h1 tabindex="-1">360° Street Route · ${escapeHtml(site.title)}</h1>
-      <p>Selected location: ${site.selectedLatitude}, ${site.selectedLongitude} · Miami-Dade County, Florida</p></div>
+    return `<div class="md-site-title"><h1 tabindex="-1">Recorrido 360° · ${escapeHtml(site.title)}</h1>
+      <p>Ubicación de inicio: ${site.selectedLatitude}, ${site.selectedLongitude} · Miami-Dade County, Florida</p></div>
       ${routeModes("realStreet")}
-      <ul class="md-mouse-guide" aria-label="Mouse controls"><li><strong>Drag</strong> · Look around 360°</li><li><strong>Click street arrows</strong> · Move forward / back</li><li><strong>Mouse wheel or + / −</strong> · Zoom</li></ul>
-      <div class="md-real-viewer"><iframe title="Real Street View on E 21st Street, Hialeah" src="${escapeHtml(site.embedUrl)}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <ul class="md-mouse-guide" aria-label="Controles del mouse"><li><strong>Arrastra</strong> · Mira alrededor en 360°</li><li><strong>Haz clic en las flechas</strong> · Avanza / retrocede</li><li><strong>Rueda del mouse o + / −</strong> · Zoom</li></ul>
+      <div class="md-real-viewer"><iframe title="Street View real de E 21st Street, Hialeah" src="${escapeHtml(site.embedUrl)}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <div class="md-site-tools">
-        <button class="md-secondary" type="button" data-site-start>Return to Start</button>
-        <a class="md-secondary" href="${escapeHtml(site.streetViewUrl)}" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>
+        <button class="md-secondary" type="button" data-site-start>Volver al inicio</button>
+        <a class="md-secondary" href="${escapeHtml(site.streetViewUrl)}" target="_blank" rel="noopener noreferrer">Abrir en Google Maps ↗</a>
         ${summaryButton()}
       </div>
-      <p class="md-site-note">Starting panorama: ${escapeHtml(site.panoramaLabel)} · ${escapeHtml(site.captureDate)} · Approximately 13 m from the selected point. Original Google imagery requires internet; sharpness depends on capture quality, zoom and tile loading.</p>
-      <div class="md-site-questions" role="group" aria-label="Illustrated practice questions">${tasks}</div>
-      <p class="md-site-note">Practice uses a Hialeah-inspired recreation with UG access points and AE fiber components. Added assets are not a verified inventory of this street.</p>`;
+      <p class="md-site-note">Panorama de inicio: ${escapeHtml(site.panoramaLabel)} · ${escapeHtml(site.captureDate)} · Aproximadamente a 13 m del punto seleccionado. Las imágenes de Google requieren internet; la nitidez depende de la captura, el zoom y la carga.</p>
+      <div class="md-site-questions" role="group" aria-label="Preguntas de la práctica ilustrada">${tasks}</div>
+      <p class="md-site-note">La práctica utiliza una recreación basada en Hialeah con accesos UG y componentes de fibra AE. Los activos ilustrados no son un inventario verificado de esta calle.</p>`;
   }
 
   function overview() {
     const links = viewpoints[0].assets.map(([id],i) => `<button class="md-utility-link" style="--utility-color:${utilities[id].color}" type="button" data-utility="${id}">${i+1} · ${escapeHtml(utilities[id].title)}</button>`).join("");
-    return `<h1 tabindex="-1">E 21st Street · UG & AE Practice</h1>
-      <p>Hialeah · 25.8415426, -80.2650244 · Three-viewpoint training recreation</p>
+    return `<h1 tabindex="-1">E 21st Street · Práctica UG & AE</h1>
+      <p>Hialeah · Recreación didáctica del tramo indicado · 3 puntos de observación</p>
       ${routeModes("overview")}
-      <p id="ir-help">Drag to look around · Click street arrows or Previous / Next to move · Mouse wheel or + / − to zoom</p>
+      <p id="ir-help">Arrastra para mirar en 360° · Flechas de la calle o Anterior / Siguiente para desplazarte · Rueda del mouse o + / − para zoom</p>
       <div id="ir-route"></div>
       <div class="ir-photo-tools">
-      <button type="button" class="md-primary" data-take-photo>Take Photo</button>
-      <button type="button" class="md-secondary" data-open-album>Photo Album</button>
-      <button type="button" class="md-secondary" data-expand-route aria-pressed="${root.classList.contains('ir-expanded')}">${root.classList.contains('ir-expanded')?'Exit Expanded View':'Expand Viewer'}</button>
+      <button type="button" class="md-primary" data-take-photo>Tomar foto</button>
+      <button type="button" class="md-secondary" data-open-album>Álbum de fotografías</button>
+      <button type="button" class="md-secondary" data-expand-route aria-pressed="${root.classList.contains('ir-expanded')}">${root.classList.contains('ir-expanded')?'Salir de vista ampliada':'Ampliar visor'}</button>
       </div>
-      <details class="ir-details"><summary>Asset Directory & Inspection Questions</summary>
-      <div class="md-utility-links" aria-label="Illustrated utilities">${links}</div>
+      <details class="ir-details"><summary>Directorio de activos y preguntas de inspección</summary>
+      <div class="md-utility-links" aria-label="Servicios ilustrados">${links}</div>
       <div class="md-site-questions">${stops.map((stop,i)=>`<button class="md-secondary" type="button" data-open="${i}">${escapeHtml(stop.title)}${stop.id in state.answers ? " ✓" : ""}</button>`).join("")}</div>
-      <p class="md-example-note">AE = aerial · UG = underground. Recreation based on the selected Hialeah area; viewpoints are illustrative and geometry may vary. Added assets are not a verified site inventory. Buried routes and connections require verification.</p>
-      <p class="md-example-note">Zoom is limited to 90–120%. Native panoramas: 1774 × 887 pixels. Use asset cards for larger detail illustrations. Keyboard: arrow keys to look, W / S to move, + / − to zoom.</p></details>`;
+      <p class="md-example-note">Inicio: ${site.selectedLatitude}, ${site.selectedLongitude} · Final: ${site.endLatitude}, ${site.endLongitude}.</p>
+      <p class="md-example-note">AE = Aerial (aéreo) · UG = Underground (subterráneo). Recreación basada en el tramo seleccionado de Hialeah; las posiciones son ilustrativas. Los activos no son un inventario verificado. Las rutas y conexiones enterradas requieren verificación.</p>
+      <p class="md-example-note">El zoom se limita para evitar ampliaciones excesivas. Las fichas permiten inspeccionar los detalles. Teclado: flechas para mirar, W / S para avanzar o retroceder, + / − para zoom.</p></details>`;
   }
 
   function openUtility(id) {
     const asset = utilities[id];
     utilityDialog.innerHTML = `<div class="md-utility-top">
       <span class="md-utility-badge" style="--utility-color:${asset.color}">${escapeHtml(asset.service)}</span>
-      <button type="button" class="md-utility-close" data-close-utility aria-label="Close Asset Card" autofocus>×</button>
+      <button type="button" class="md-utility-close" data-close-utility aria-label="Cerrar ficha del activo" autofocus>×</button>
       </div><h2 id="md-utility-title">${escapeHtml(asset.title)}</h2>
-      ${asset.photo ? image("./photos/hialeah/"+asset.photo+".webp",asset.title+" in the site-inspired recreation","Illustrative detail · Hialeah") : ""}
-      <dl><dt>Visual Observation</dt><dd>${escapeHtml(asset.visible)}</dd>
-      <dt>Evidence to Verify</dt><dd>${escapeHtml(asset.evidence)}</dd></dl>
-      ${window.OSPAssessment.targets[id] ? `<button type="button" class="md-primary" data-detail-photo="${id}">Open Detail Camera</button>` : ""}
-      ${asset.exercise === undefined ? "" : `<button type="button" class="md-primary" data-open="${asset.exercise}">Go to Question</button>`}`;
+      ${asset.photo ? image("./photos/hialeah/"+asset.photo+".webp",asset.title+" en la recreación didáctica","Detalle ilustrativo · Hialeah") : ""}
+      <dl><dt>Observación visual</dt><dd>${escapeHtml(asset.visible)}</dd>
+      <dt>Evidencia por verificar</dt><dd>${escapeHtml(asset.evidence)}</dd></dl>
+      ${window.OSPAssessment.targets[id] ? `<button type="button" class="md-primary" data-detail-photo="${id}">Abrir cámara de detalle</button>` : ""}
+      ${asset.exercise === undefined ? "" : `<button type="button" class="md-primary" data-open="${asset.exercise}">Ir a la pregunta</button>`}`;
     utilityDialog.showModal();
   }
 
@@ -480,18 +483,18 @@ const stops = [
       </label>`).join("");
     const feedback = answered ? `
       <div class="md-feedback" tabindex="-1">
-        <strong>${answer === stop.correct ? "Correct Answer" : "Review the Required Evidence"}</strong>
+        <strong>${answer === stop.correct ? "Respuesta correcta" : "Revisa la evidencia requerida"}</strong>
         <p>${escapeHtml(stop.feedback)}</p>
       </div>
       <div class="md-actions">
-        <button type="button" class="md-secondary" data-try-again ${locked ? "disabled" : ""}>Try Again</button>
-        <button type="button" class="md-primary" data-next>${Object.keys(state.answers).length === stops.length ? "View Inspection Summary" : "Next Unanswered Stop"}</button>
+        <button type="button" class="md-secondary" data-try-again ${locked ? "disabled" : ""}>Intentar nuevamente</button>
+        <button type="button" class="md-primary" data-next>${Object.keys(state.answers).length === stops.length ? "Ver resumen de inspección" : "Siguiente pregunta pendiente"}</button>
       </div>` : "";
-    return `<button type="button" class="md-back" data-view="${state.backTo}">${state.backTo === "realStreet" ? "← Back to Real Street View" : "← Overview"}</button>
+    return `<button type="button" class="md-back" data-view="${state.backTo}">${state.backTo === "realStreet" ? "← Volver a Street View real" : "← Recorrido"}</button>
       <h1 tabindex="-1">${escapeHtml(stop.id + " · " + stop.title)}</h1>
-      <p class="md-example-note">Site-inspired Hialeah exercise. Asset locations and utility ownership are illustrative, not verified site records.</p>
+      <p class="md-example-note">Ejercicio basado en Hialeah. Las ubicaciones y los propietarios de los activos son ilustrativos; no son registros de campo verificados.</p>
       <div class="md-grid">
-        ${image(stop.photo, stop.alt, "Illustrated Training Example")}
+        ${image(stop.photo, stop.alt, "Ejemplo ilustrado de capacitación")}
         <div class="md-panel">
           <p>${escapeHtml(stop.observation)}</p>
           <form>
@@ -499,11 +502,11 @@ const stops = [
               <legend>${escapeHtml(stop.question)}</legend>
               ${choices}
             </fieldset>
-            ${answered ? "" : '<button type="submit" class="md-primary" disabled>Check Answer</button>'}
+            ${answered ? "" : '<button type="submit" class="md-primary" disabled>Comprobar respuesta</button>'}
           </form>
           ${feedback}
-          <p class="md-attempts">Attempts: <strong>${row.n}</strong> · Correct: <strong>${row.c}</strong> · Incorrect: <strong>${row.w}</strong></p>
-          <p class="md-attempts">Unlimited practice. Every submitted answer is recorded; retrying does not erase earlier answers.</p>
+          <p class="md-attempts">Intentos: <strong>${row.n}</strong> · Correctas: <strong>${row.c}</strong> · Incorrectas: <strong>${row.w}</strong></p>
+          <p class="md-attempts">Intentos ilimitados. Cada respuesta enviada queda registrada; reintentar no elimina las anteriores.</p>
         </div>
       </div>`;
   }
@@ -511,33 +514,33 @@ const stops = [
   function summary() {
     const tracking = tracker.snapshot();
     const totals = tracking.rows.reduce((sum, r) => ({ n: sum.n + r.n, c: sum.c + r.c, w: sum.w + r.w }), { n: 0, c: 0, w: 0 });
-    const result = (choice, correct) => choice === null ? "Unanswered" : choice === correct ? "Correct" : "Incorrect";
+    const result = (choice, correct) => choice === null ? "Sin responder" : choice === correct ? "Correcta" : "Incorrecta";
     const rows = stops.map((stop, i) => {
       const r = tracking.rows[i];
       return `<tr><th scope="row">${escapeHtml(stop.id + " · " + stop.title)}</th><td>${r.n}</td><td>${r.c}</td><td>${r.w}</td><td>${result(r.first, stop.correct)}</td><td>${result(r.last, stop.correct)}</td></tr>`;
     }).join("");
     const results = stops.map(stop => `<li><strong>${escapeHtml(stop.id + " · " + stop.title)}</strong>
-      <dl><dt>Observed in the training scenario</dt><dd>${escapeHtml(stop.observation)}</dd>
-        <dt>Requires verification</dt><dd>${escapeHtml(stop.verification)}</dd>
-        <dt>Next action</dt><dd>${escapeHtml(stop.action)}</dd></dl></li>`).join("");
-    return `<h1 tabindex="-1">Inspection Results</h1>
-      <p>${tracking.learner.name ? escapeHtml(tracking.learner.name) + " · " : ""}${tracking.answered} of ${stops.length} questions answered. ${tracking.answered === stops.length ? "Inspection questions completed. Finish the photo album for the final assessment." : "Practice in progress."}</p>
+      <dl><dt>Observado en el escenario didáctico</dt><dd>${escapeHtml(stop.observation)}</dd>
+        <dt>Requiere verificación</dt><dd>${escapeHtml(stop.verification)}</dd>
+        <dt>Siguiente acción</dt><dd>${escapeHtml(stop.action)}</dd></dl></li>`).join("");
+    return `<h1 tabindex="-1">Resultados de inspección</h1>
+      <p>${tracking.learner.name ? escapeHtml(tracking.learner.name) + " · " : ""}${tracking.answered } de ${stops.length} preguntas respondidas. ${tracking.answered === stops.length ? "Preguntas completadas. Completa el álbum para la evaluación final." : "Práctica en curso."}</p>
       <div class="md-metrics">
-        <div class="md-metric"><strong>${tracking.first}%</strong><span>First-answer score</span></div>
-        <div class="md-metric"><strong>${tracking.latest}%</strong><span>Latest-answer score</span></div>
-        <div class="md-metric"><strong>${totals.c}</strong><span>Correct submissions</span></div>
-        <div class="md-metric"><strong>${totals.w}</strong><span>Incorrect submissions</span></div>
+        <div class="md-metric"><strong>${tracking.first}%</strong><span>Resultado del primer intento</span></div>
+        <div class="md-metric"><strong>${tracking.latest}%</strong><span>Resultado de la última respuesta</span></div>
+        <div class="md-metric"><strong>${totals.c}</strong><span>Respuestas correctas</span></div>
+        <div class="md-metric"><strong>${totals.w}</strong><span>Respuestas incorrectas</span></div>
       </div>
-      <p>First and latest answers remain in the attempt history. The final assessment requires all four latest answers correct, six accepted photos and all three viewpoints visited. Final passing score: 100%.</p>
-      <div class="md-report-table"><table><caption>Response totals by inspection stop</caption><thead><tr><th scope="col">Inspection stop</th><th scope="col">Attempts</th><th scope="col">Correct</th><th scope="col">Incorrect</th><th scope="col">First answer</th><th scope="col">Latest answer</th></tr></thead>
-        <tbody>${rows}</tbody><tfoot><tr><th scope="row">Total submissions</th><td>${totals.n}</td><td>${totals.c}</td><td>${totals.w}</td><td colspan="2"></td></tr></tfoot></table></div>
-      <div class="md-actions"><button type="button" class="md-secondary" data-open-album>Photo Album</button><button type="button" class="md-primary" data-export>Download Results CSV</button></div>
-      <h2>Inspection Findings</h2>
+      <p>Las primeras y últimas respuestas se conservan en el historial. La evaluación final requiere las cuatro últimas respuestas correctas, seis fotografías aceptadas y los tres puntos visitados. Aprobación final: 100%.</p>
+      <div class="md-report-table"><table><caption>Totales de respuestas por punto de inspección</caption><thead><tr><th scope="col">Punto de inspección</th><th scope="col">Intentos</th><th scope="col">Correctas</th><th scope="col">Incorrectas</th><th scope="col">Primera respuesta</th><th scope="col">Última respuesta</th></tr></thead>
+        <tbody>${rows}</tbody><tfoot><tr><th scope="row">Total de respuestas</th><td>${totals.n}</td><td>${totals.c}</td><td>${totals.w}</td><td colspan="2"></td></tr></tfoot></table></div>
+      <div class="md-actions"><button type="button" class="md-secondary" data-open-album>Álbum de fotografías</button><button type="button" class="md-primary" data-export>Descargar resultados CSV</button></div>
+      <h2>Hallazgos de inspección</h2>
       <ul class="md-results">${results}</ul>
       <div class="md-actions">
-        <button type="button" class="md-primary" data-view="realStreet">Back to Real Street View</button>
-        <button type="button" class="md-secondary" data-view="overview">Back to Overview</button>
-        <button type="button" class="md-primary" data-restart>Review Route</button>
+        <button type="button" class="md-primary" data-view="realStreet">Volver a Street View real</button>
+        <button type="button" class="md-secondary" data-view="overview">Volver al recorrido</button>
+        <button type="button" class="md-primary" data-restart>Revisar recorrido</button>
       </div>`;
   }
 
@@ -560,7 +563,7 @@ const stops = [
       button.textContent = task.title + (task.id in state.answers ? " ✓" : "");
     });
     if (state.view === "overview") illustratedRoute = window.mountIllustratedRoute(content.querySelector("#ir-route"), utilities, escapeHtml, routePose, index=>album.visit(index));
-    root.querySelector(".md-progress").textContent = `${Object.keys(state.answers).length} of ${stops.length} stops answered`;
+    root.querySelector(".md-progress").textContent = `${Object.keys(state.answers).length } de ${stops.length} preguntas respondidas`;
     updateTrackingStatus();
     if (focusSelector) content.querySelector(focusSelector)?.focus();
   }
@@ -569,10 +572,10 @@ const stops = [
     const t = tracker.snapshot();
     const status = root.querySelector(".md-tracking");
     status.dataset.error = String(!!t.error);
-    const message = t.error || (t.readonly ? "Review mode · Results are read-only." : t.finished ? "Tracking session closed. Reopen the activity from your course to continue." : t.mode === "lms" ?
-      "TalentLMS tracking active · " + (t.saved ? "Results saved." : "Ready to record answers.") :
-      "Anonymous practice · Results stay in this browser tab when storage is available. Open the SCORM activity in TalentLMS for instructor reporting.");
-    status.innerHTML = escapeHtml(message) + (t.error && !t.blocked ? '<button type="button" data-retry-save>Retry Saving</button>' : "");
+    const message = t.error || (t.readonly ? "Modo de revisión · Resultados de solo lectura." : t.finished ? "Sesión de seguimiento cerrada. Abre nuevamente la actividad desde el curso para continuar." : t.mode === "lms" ?
+      "Seguimiento de TalentLMS activo · " + (t.saved ? "Resultados guardados." : "Listo para registrar respuestas.") :
+      "Práctica anónima · Los resultados permanecen en esta pestaña si el almacenamiento está disponible. Abre la actividad SCORM en TalentLMS para reportarlos al instructor.");
+    status.innerHTML = escapeHtml(message) + (t.error && !t.blocked ? '<button type="button" data-retry-save>Reintentar guardado</button>' : "");
   }
 
   function navigate(view) {
@@ -608,7 +611,7 @@ const stops = [
     } else if ("expandRoute" in button.dataset) {
       root.classList.toggle("ir-expanded");
       button.setAttribute("aria-pressed", String(root.classList.contains("ir-expanded")));
-      button.textContent = root.classList.contains("ir-expanded") ? "Exit Expanded View" : "Expand Viewer";
+      button.textContent = root.classList.contains("ir-expanded") ? "Salir de vista ampliada" : "Ampliar visor";
     } else if ("utility" in button.dataset) {
       openUtility(button.dataset.utility);
     } else if ("closeUtility" in button.dataset) {

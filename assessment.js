@@ -6,16 +6,16 @@
     cover:{title:'UG Access Cover',category:'Unverified',setting:'UG',photo:'handhole',box:[.42,.59,.95,.94]},
     drain:{title:'Storm Drain Inlet',category:'Stormwater',setting:'UG',photo:'drain',box:[.16,.43,.83,.97]}
   };
-  const required=Object.keys(targets).flatMap(id=>['context','detail'].map(kind=>({id,kind,label:targets[id].title+' · '+kind})));
+  const required=Object.keys(targets).flatMap(id=>['context','detail'].map(kind=>({id,kind,label:targets[id].title+' · '+(kind==='context'?'Contexto':'Detalle')})));
   function assessPhoto(p){
     const t=targets[p.asset], checks=[];
     const add=(name,ok)=>checks.push({name,ok:!!ok});
-    add('Valid simulator capture',p.sourceKind==='training-recreation'&&!!p.capturedAt&&!!p.dataUrl?.startsWith('data:image/jpeg;base64,'));
-    add('Asset correctly identified',!!t&&p.category===t.category&&p.setting===t.setting);
-    add(p.kind==='context'?'Asset located inside the frame':'Asset fully inside the frame',p.framing?.visible&&p.framing?.margin>=.025);
-    add('Useful subject size',p.kind==='context'?p.framing?.centered:p.framing?.occupancy>=.06);
-    add('Detail at native resolution',p.kind==='context'||(p.nativeScale<=1.001&&p.width>=640&&p.height>=360));
-    add('Documentation completed',(p.assetId||'').trim().length>=3&&(p.observation||'').trim().length>=20&&(p.verification||'').trim().length>=20);
+    add('Captura válida del simulador',p.sourceKind==='training-recreation'&&!!p.capturedAt&&!!p.dataUrl?.startsWith('data:image/jpeg;base64,'));
+    add('Activo correctamente identificado',!!t&&p.category===t.category&&p.setting===t.setting);
+    add(p.kind==='context'?'Activo ubicado dentro del encuadre':'Activo completo dentro del encuadre',p.framing?.visible&&p.framing?.margin>=.025);
+    add('Tamaño útil del activo',p.kind==='context'?p.framing?.centered:p.framing?.occupancy>=.06);
+    add('Detalle en resolución nativa',p.kind==='context'||(p.nativeScale<=1.001&&p.width>=640&&p.height>=360));
+    add('Documentación completada',(p.assetId||'').trim().length>=3&&(p.observation||'').trim().length>=20&&(p.verification||'').trim().length>=20);
     return {checks,passed:checks.every(c=>c.ok)};
   }
   function evaluate(photos,visited,questions){

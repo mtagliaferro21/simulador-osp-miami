@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path, help="Destination .zip, outside the published site")
 args = parser.parse_args()
-files = [ROOT / name for name in ["index.html", "panorama.js", "illustrated-route.js", "assessment.js", "album-zip.js", "photo-album.js", "photo-album.css", "site-location.js", "tracking.js", "tracking-config.js", "SCORM_GUIDE.md"]]
+files = [ROOT / name for name in ["index.html", "locale-es.js", "panorama.js", "illustrated-route.js", "assessment.js", "album-zip.js", "photo-album.js", "photo-album.css", "site-location.js", "tracking.js", "tracking-config.js", "SCORM_GUIDE.md"]]
 files.append(ROOT / "datos/fiberlog.png")
 files += [ROOT / "photos/hialeah" / name for name in ["drain.webp", "handhole.webp", "tree.webp", "fiber.webp", "overview.webp", "route-1.webp", "route-2.webp", "route-3.webp"]]
 paths = [str(p.relative_to(ROOT)) for p in files]
@@ -24,9 +24,9 @@ ET.SubElement(metadata, tag("schema")).text = "ADL SCORM"
 ET.SubElement(metadata, tag("schemaversion")).text = "1.2"
 organizations = ET.SubElement(manifest, tag("organizations"), {"default": "OSP_ORG"})
 organization = ET.SubElement(organizations, tag("organization"), {"identifier": "OSP_ORG"})
-ET.SubElement(organization, tag("title")).text = "Fiberlog OSP Visual Inspection"
+ET.SubElement(organization, tag("title")).text = "Fiberlog · Inspección visual OSP"
 item = ET.SubElement(organization, tag("item"), {"identifier": "OSP_ACTIVITY", "identifierref": "OSP_SCO"})
-ET.SubElement(item, tag("title")).text = "Fielding Final Assessment and Photo Album"
+ET.SubElement(item, tag("title")).text = "Evaluación final de Fielding y álbum de fotografías"
 ET.SubElement(item, f"{{{adl}}}masteryscore").text = "100"
 resources = ET.SubElement(manifest, tag("resources"))
 resource = ET.SubElement(resources, tag("resource"), {"identifier": "OSP_SCO", "type": "webcontent", f"{{{adl}}}scormtype": "sco", "href": "index.html"})

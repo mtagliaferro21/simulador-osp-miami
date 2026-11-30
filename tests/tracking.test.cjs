@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { createOSPTracking, findAPI, duration } = require('../tracking.js');
 const html = fs.readFileSync(require('node:path').join(__dirname, '../index.html'), 'utf8');
-const questions = vm.runInNewContext(html.match(/const stops = (\[[\s\S]*?\n\]);/)[1]);
+const questions = vm.runInNewContext(html.match(/const canonicalStops = (\[[\s\S]*?\n\]);/)[1]);
 function lms(values = {}) {
   const store = { 'cmi.core.student_id': 'student-123', 'cmi.core.student_name': 'Learner, Test',
     'cmi.core.lesson_mode': 'normal', 'cmi.suspend_data': '', 'cmi.interactions._count': '0', ...values };
@@ -173,4 +173,17 @@ test('incorrect quiz answer and read-only launch block final pass',()=>{
  assert.equal(t.submitAssessment({passed:true,score:100,acceptedPhotos:6,routeComplete:true}),false);
  const review=create(lms({'cmi.core.lesson_mode':'review'}),{requireAssessment:true});
  assert.equal(review.submitAssessment({passed:false,score:0,acceptedPhotos:0,routeComplete:false}),false);
+});
+
+test('Spanish display and CSV preserve the original question revision and response indices',()=>{
+  const original=JSON.stringify(questions.map(q=>[q.id,q.question,q.choices,q.correct]));
+  const locale={};vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../locale-es.js'),'utf8'),locale);
+  const translated=questions.map(q=>({...q,question:locale.OSPTranslate(q.question),choices:q.choices.map(locale.OSPTranslate)}));
+  assert.match(translated[0].question,/¿Qué información/);
+  assert.equal(JSON.stringify(questions.map(q=>[q.id,q.question,q.choices,q.correct])),original);
+  assert.deepEqual(Array.from(translated,q=>q.correct),[1,2,0,1]);
+  const sandbox={OSPTranslate:locale.OSPTranslate};vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../tracking.js'),'utf8'),sandbox);
+  const tracker=sandbox.createOSPTracking(questions,{api:null});tracker.record(0,0,100);tracker.record(0,1,100);
+  assert.match(tracker.csv(),/Nombre del participante/);assert.match(tracker.csv(),/La ubicación aproximada de la rejilla/);
+  assert.equal(tracker.snapshot().rows[0].n,2);assert.equal(tracker.snapshot().rows[0].w,1);assert.equal(tracker.snapshot().rows[0].c,1);
 });

@@ -1,12 +1,243 @@
 "use strict";
 // Native 1774 × 887 spherical images; no upscaling or synthetic detail overlays.
 window.OSP_ILLUSTRATED_ROUTE = [
-  {name:"Approach",src:"./photos/hialeah/route-1.webp",forward:[45.4,60],back:[99.5,60],
-    assets:[["drain",26,77],["cover",78.5,69],["hydrant",30,63],["meter",26,69],["sewer",39,78],["light",36,43],["distribution",74,20],["fiber",64,40],["splice",78.3,34.5],["slack",83.5,37],["riser",74.7,60],["tree",24,40]]},
-  {name:"Utility Access",src:"./photos/hialeah/route-2.webp",forward:[45.4,60],back:[99.5,60],
-    assets:[["drain",15,85],["cover",86.8,76.5],["hydrant",21,67],["meter",15,75.5],["light",31.4,47],["distribution",79.5,9],["fiber",65,32],["splice",85.5,25.4],["slack",91,28],["riser",81.6,63],["tree",16,42]]},
-  {name:"Along the Block",src:"./photos/hialeah/route-3.webp",forward:[45.4,60],back:[99.5,60],
-    assets:[["cover",94.5,64],["hydrant",5.2,57],["light",10.7,46],["distribution",93,25],["fiber",62,33],["splice",95.2,35.7],["slack",97,39],["riser",93.5,57],["tree",6,43]]}
+  {
+    "name": "Inicio del tramo",
+    "src": "./photos/hialeah/route-1.webp?v=20261130-review",
+    "forward": [
+      46.7,
+      62
+    ],
+    "back": [
+      99.5,
+      62
+    ],
+    "locationReference": [
+      25.8415426,
+      -80.2650244
+    ],
+    "referenceType": "illustrative-route-position",
+    "assets": [
+      [
+        "drain",
+        24.6,
+        76.8
+      ],
+      [
+        "cover",
+        79.8,
+        70.1
+      ],
+      [
+        "hydrant",
+        29.8,
+        63.4
+      ],
+      [
+        "meter",
+        25,
+        69.3
+      ],
+      [
+        "sewer",
+        38,
+        77
+      ],
+      [
+        "light",
+        35.5,
+        47
+      ],
+      [
+        "distribution",
+        75,
+        21
+      ],
+      [
+        "fiber",
+        70,
+        37.7
+      ],
+      [
+        "splice",
+        79.2,
+        34.2
+      ],
+      [
+        "slack",
+        84.3,
+        36.8
+      ],
+      [
+        "riser",
+        76.1,
+        58.8
+      ],
+      [
+        "tree",
+        21.5,
+        41
+      ]
+    ]
+  },
+  {
+    "name": "Accesos a servicios",
+    "src": "./photos/hialeah/route-2.webp?v=20261130-review",
+    "forward": [
+      44.4,
+      62
+    ],
+    "back": [
+      99.5,
+      62
+    ],
+    "locationReference": [
+      25.841462215004583,
+      -80.26620055264841
+    ],
+    "referenceType": "illustrative-route-position",
+    "assets": [
+      [
+        "drain",
+        12.6,
+        83.5
+      ],
+      [
+        "cover",
+        86.1,
+        75.4
+      ],
+      [
+        "hydrant",
+        23.5,
+        65.6
+      ],
+      [
+        "meter",
+        16.8,
+        74.9
+      ],
+      [
+        "sewer",
+        32.4,
+        81.7
+      ],
+      [
+        "light",
+        29.9,
+        46
+      ],
+      [
+        "distribution",
+        78.9,
+        18.3
+      ],
+      [
+        "fiber",
+        71,
+        34.9
+      ],
+      [
+        "splice",
+        83.3,
+        31.7
+      ],
+      [
+        "slack",
+        89.1,
+        35.6
+      ],
+      [
+        "riser",
+        80,
+        60
+      ],
+      [
+        "tree",
+        16.9,
+        42
+      ]
+    ]
+  },
+  {
+    "name": "Final del tramo",
+    "src": "./photos/hialeah/route-3.webp?v=20261130-review",
+    "forward": [
+      42.9,
+      62
+    ],
+    "back": [
+      99.5,
+      62
+    ],
+    "locationReference": [
+      25.841381830009166,
+      -80.26737670529684
+    ],
+    "referenceType": "illustrative-route-position",
+    "assets": [
+      [
+        "drain",
+        12.2,
+        80.8
+      ],
+      [
+        "cover",
+        85.6,
+        75.3
+      ],
+      [
+        "hydrant",
+        22.5,
+        64.7
+      ],
+      [
+        "meter",
+        15.8,
+        73.8
+      ],
+      [
+        "sewer",
+        30.9,
+        80.8
+      ],
+      [
+        "light",
+        29.2,
+        45.9
+      ],
+      [
+        "distribution",
+        78.7,
+        18.3
+      ],
+      [
+        "fiber",
+        71,
+        36.4
+      ],
+      [
+        "splice",
+        83.1,
+        34.3
+      ],
+      [
+        "slack",
+        89,
+        38.2
+      ],
+      [
+        "riser",
+        79.8,
+        59
+      ],
+      [
+        "tree",
+        16.2,
+        41.9
+      ]
+    ]
+  }
 ];
 
 window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVisit=()=>{}) {
@@ -31,29 +262,29 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVi
     const pins=node.assets.map(([id,x,y])=>`<button type="button" hidden class="md-utility-pin" data-utility="${id}" data-photo-x="${x}" data-photo-y="${y}" style="--utility-color:${utilities[id].color}" aria-label="${escapeHtml(utilities[id].title)}">${numbers[id]}</button>`).join('');
     function arrow(step,coords) {
       if(pose.index+step<0 || pose.index+step>=nodes.length)return '';
-      return `<button type="button" hidden class="ir-road-arrow" data-route-step="${step}" data-photo-x="${coords[0]}" data-photo-y="${coords[1]}" aria-label="${step>0?'Move forward':'Move backward'}">${step>0?'↑':'↓'}</button>`;
+      return `<button type="button" hidden class="ir-road-arrow" data-route-step="${step}" data-photo-x="${coords[0]}" data-photo-y="${coords[1]}" aria-label="${step>0?'Avanzar':'Retroceder'}">${step>0?'↑':'↓'}</button>`;
     }
-    host.innerHTML=`<div class="ir-camera" tabindex="0" role="region" aria-label="Illustrated 360 degree street panorama" aria-describedby="ir-help" aria-busy="true">
-      <canvas aria-label="Spherical street illustration. Drag to look around."></canvas>
+    host.innerHTML=`<div class="ir-camera" tabindex="0" role="region" aria-label="Panorama ilustrado de calle en 360 grados" aria-describedby="ir-help" aria-busy="true">
+      <canvas aria-label="Ilustración esférica de la calle. Arrastra para mirar alrededor."></canvas>
       <div class="ir-anchors">${pins}${arrow(1,node.forward)}${arrow(-1,node.back)}</div>
-      <div class="ir-zoom" aria-label="Zoom controls"><button type="button" data-route-zoom="-1" aria-label="Zoom out">−</button><output data-route-zoom-label>100%</output><button type="button" data-route-zoom="1" aria-label="Zoom in">+</button></div>
-      <div class="ir-loading" role="status">Loading panorama…</div>
-      <span class="ir-caption">360° illustration · Training recreation</span>
+      <div class="ir-zoom" aria-label="Controles de zoom"><button type="button" data-route-zoom="-1" aria-label="Alejar">−</button><output data-route-zoom-label>100%</output><button type="button" data-route-zoom="1" aria-label="Acercar">+</button></div>
+      <div class="ir-loading" role="status">Cargando panorama…</div>
+      <span class="ir-caption">Ilustración 360° · Recreación didáctica</span>
       </div>
-      <div class="md-street-bar ir-navigation"><button type="button" class="md-secondary" data-route-step="-1" ${pose.index===0?'disabled':''}>Previous</button>
-      <span class="md-street-index" role="status">Viewpoint ${pose.index+1} of ${nodes.length} · ${node.name}</span>
-      <button type="button" class="md-secondary" data-route-step="1" ${pose.index===nodes.length-1?'disabled':''}>Next</button>
-      <button type="button" class="md-secondary" data-route-reset>Reset View</button></div>
-      <div class="md-street-bar ir-focus"><button type="button" class="md-secondary" data-route-focus="splice">Look at AE Fiber</button><button type="button" class="md-secondary" data-route-focus="cover">Look at UG Access</button></div>`;
+      <div class="md-street-bar ir-navigation"><button type="button" class="md-secondary" data-route-step="-1" ${pose.index===0?'disabled':''}>Anterior</button>
+      <span class="md-street-index" role="status">Punto ${pose.index+1} de ${nodes.length} · ${node.name}</span>
+      <button type="button" class="md-secondary" data-route-step="1" ${pose.index===nodes.length-1?'disabled':''}>Siguiente</button>
+      <button type="button" class="md-secondary" data-route-reset>Restablecer vista</button></div>
+      <div class="md-street-bar ir-focus"><button type="button" class="md-secondary" data-route-focus="splice">Observar fibra AE</button><button type="button" class="md-secondary" data-route-focus="cover">Observar acceso UG</button></div>`;
     const camera=host.querySelector('.ir-camera');
     function ready(ok) {
       if(disposed || !camera.isConnected)return;
       camera.setAttribute('aria-busy','false');imageReady=ok;if(ok)onVisit(pose.index);
       const loading=camera.querySelector('.ir-loading');
       loading.hidden=ok;
-      if(!ok)loading.innerHTML='Panorama unavailable. <button type="button" data-route-retry>Retry</button>';
+      if(!ok)loading.innerHTML='Panorama no disponible. <button type="button" data-route-retry>Reintentar</button>';
     }
-    try {renderer=window.createStreetPanorama(camera.querySelector('canvas'),[...camera.querySelectorAll('[data-photo-x]')],node.src,ready,[],{horizontalFov:96});}
+    try {renderer=window.createStreetPanorama(camera.querySelector('canvas'),[...camera.querySelectorAll('[data-photo-x]')],node.src,ready,[],{horizontalFov:90});}
     catch(error){console.warn('Panorama unavailable',error);ready(false);}
     if(!renderer)ready(false);
     update();
@@ -63,13 +294,13 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVi
   function move(step) {
     const next=clamp(pose.index+step,0,nodes.length-1);
     if(next===pose.index)return;
-    pose.index=next;mount('.ir-camera');
+    pose.index=next;pose.x=-(nodes[next].forward[0]/100-.5)*Math.PI*2/.005;pose.y=-12;mount('.ir-camera');
   }
   host.addEventListener('click',event=>{
     const b=event.target.closest('button');if(!b || b.disabled)return;
     if(b.hasAttribute('data-route-step'))move(Number(b.dataset.routeStep));
     else if(b.hasAttribute('data-route-zoom'))zoom(Number(b.dataset.routeZoom)*.05);
-    else if(b.hasAttribute('data-route-reset')){pose.x=58;pose.y=-12;pose.zoom=1;update();}
+    else if(b.hasAttribute('data-route-reset')){pose.x=-(nodes[pose.index].forward[0]/100-.5)*Math.PI*2/.005;pose.y=-12;pose.zoom=1;update();}
     else if(b.hasAttribute('data-route-retry'))mount('.ir-camera');
     else if(b.hasAttribute('data-route-focus')){
       const anchor=nodes[pose.index].assets.find(a=>a[0]===b.dataset.routeFocus);
@@ -100,14 +331,14 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVi
     event.preventDefault();
     if(key==='w')move(1);else if(key==='s')move(-1);
     else if(key==='+' || key==='=')zoom(.05);else if(key==='-')zoom(-.05);
-    else if(key==='home'){pose.x=58;pose.y=-12;pose.zoom=1;}
+    else if(key==='home'){pose.x=-(nodes[pose.index].forward[0]/100-.5)*Math.PI*2/.005;pose.y=-12;pose.zoom=1;}
     else {pose.x+=key==='arrowleft'?30:key==='arrowright'?-30:0;pose.y=clamp(pose.y+(key==='arrowup'?25:key==='arrowdown'?-25:0),-175,175);}
     update();
   },options);
   mount();
   return {pose,capture(){
     const dataUrl=imageReady?renderer?.capture():null;
-    if(!dataUrl)throw new Error('Wait for the panorama to finish loading.');
+    if(!dataUrl)throw new Error('Espera a que termine de cargar el panorama.');
     const node=nodes[pose.index];
     const c=host.querySelector('canvas'),framings={};
     host.querySelectorAll('[data-utility]').forEach(pin=>{
@@ -115,7 +346,7 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVi
       framings[pin.dataset.utility]={visible:!pin.hidden,centered:!pin.hidden&&x>.15&&x<.85&&y>.15&&y<.85,margin:Math.min(x,y,1-x,1-y)};
     });
     return {dataUrl,width:c.width,height:c.height,framings,viewpoint:pose.index+1,viewpointName:node.name,source:node.src,
-      sourceKind:'training-recreation',locationReference:[25.8415426,-80.2650244],
+      sourceKind:'training-recreation',locationReference:node.locationReference,referenceType:node.referenceType,
       pose:{...pose},capturedAt:new Date().toISOString()};
   },dispose(){disposed=true;abort.abort();resize?.disconnect();renderer?.dispose();}};
 };

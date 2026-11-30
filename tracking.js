@@ -29,6 +29,7 @@
   function createOSPTracking(questions, options = {}) {
     const win = options.window || root;
     const now = options.now || Date.now;
+    const translate = value => root.OSPTranslate ? root.OSPTranslate(value) : value;
     const launchTime = now();
     const api = options.api === undefined ? findAPI(win) : options.api;
     const key = "fiberlog-osp-practice-v1";
@@ -103,7 +104,7 @@
     }
     function snapshot() {
       return { ...clone(data), ...scores(), learner: { ...learner }, mode: api ? "lms" : "practice",
-        readonly, blocked, pending: !!pending, error, saved, finished };
+        readonly, blocked, pending: !!pending, error: translate(error), saved, finished };
     }
     function writeInteraction(index, fields) {
       // id must be written before other interaction fields in SCORM 1.2.
@@ -207,12 +208,12 @@
       const score = scores();
       const rows = questions.map((q, i) => {
         const r = data.rows[i];
-        return [learner.id, learner.name, api ? "TalentLMS" : "Anonymous practice", api && saved ? "Yes" : "No", q.id, q.title, q.question,
-          r.n, r.c, r.w, r.n ? q.choices[r.first] : "", r.n ? (r.first === q.correct ? "Correct" : "Incorrect") : "Unanswered",
-          r.n ? q.choices[r.last] : "", r.n ? (r.last === q.correct ? "Correct" : "Incorrect") : "Unanswered",
+        return [learner.id, learner.name, api ? "TalentLMS" : "Anonymous practice", api && saved ? "Yes" : "No", q.id, q.title, translate(q.question),
+          r.n, r.c, r.w, r.n ? translate(q.choices[r.first]) : "", r.n ? (r.first === q.correct ? "Correct" : "Incorrect") : "Unanswered",
+          r.n ? translate(q.choices[r.last]) : "", r.n ? (r.last === q.correct ? "Correct" : "Incorrect") : "Unanswered",
           r.start, r.end, score.first, score.latest];
       });
-      return "\ufeff" + [header, ...rows].map(row => row.map(safe).join(",")).join("\r\n");
+      return "\ufeff" + [header, ...rows].map(row => row.map((value, i) => safe(row === header || [2,3,11,13].includes(i) ? translate(value) : value)).join(",")).join("\r\n");
     }
     return { snapshot, record, submitAssessment, save: flush, finish, csv };
   }
