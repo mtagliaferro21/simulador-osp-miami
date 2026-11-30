@@ -46,3 +46,24 @@ for(const scene of sandbox.window.streetPhotoDetails) for(const detail of scene)
 }
 assert.equal(count,21);
 console.log('Passed: detail orientation, opposite hemisphere, vertical orientation, sparse loads and 21 assets.');
+
+// A non-periodic source must not produce a hard color jump at the wrap.
+const seamPixels=new Uint8ClampedArray(1000*2*4);
+for(let y=0;y<2;y++)for(let x=0;x<1000;x++){
+ const offset=(y*1000+x)*4;
+ seamPixels.fill(x<500?0:255,offset,offset+3);seamPixels[offset+3]=255;
+}
+const seamSource={naturalWidth:1000,naturalHeight:2,data:seamPixels};
+function wrapSamples(blend){
+ const r=sandbox.createPanoramaSoftware(context,{seamBlend:blend});r.load(seamSource);
+ const samples=[];
+ for(const angle of [Math.PI-.01,Math.PI+.01,Math.PI/2]){
+  r.draw(1,1,.2,.2,angle,0);samples.push(output[0]);
+ }
+ r.dispose();return samples;
+}
+const raw=wrapSamples(0),smooth=wrapSamples(.008);
+assert.equal(Math.abs(raw[0]-raw[1]),255);
+assert.ok(Math.abs(smooth[0]-smooth[1])<30,'wrap transition stays continuous');
+assert.equal(smooth[2],raw[2],'pixels outside the seam retain source values');
+console.log('Passed: optional seam feather, untouched asset hemisphere.');

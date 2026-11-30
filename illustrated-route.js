@@ -3,13 +3,13 @@
 window.OSP_ILLUSTRATED_ROUTE = [
   {
     "name": "Inicio del tramo",
-    "src": "./photos/hialeah/route-1.webp?v=20261130-review",
+    "src": "./photos/hialeah/route-1.webp?v=20261130-seams",
     "forward": [
       46.7,
       62
     ],
     "back": [
-      99.5,
+      0,
       62
     ],
     "locationReference": [
@@ -82,13 +82,13 @@ window.OSP_ILLUSTRATED_ROUTE = [
   },
   {
     "name": "Accesos a servicios",
-    "src": "./photos/hialeah/route-2.webp?v=20261130-review",
+    "src": "./photos/hialeah/route-2.webp?v=20261130-seams",
     "forward": [
       44.4,
       62
     ],
     "back": [
-      99.5,
+      0,
       62
     ],
     "locationReference": [
@@ -99,8 +99,8 @@ window.OSP_ILLUSTRATED_ROUTE = [
     "assets": [
       [
         "drain",
-        12.6,
-        83.5
+        15.8,
+        81.7
       ],
       [
         "cover",
@@ -161,13 +161,13 @@ window.OSP_ILLUSTRATED_ROUTE = [
   },
   {
     "name": "Final del tramo",
-    "src": "./photos/hialeah/route-3.webp?v=20261130-review",
+    "src": "./photos/hialeah/route-3.webp?v=20261130-seams",
     "forward": [
-      42.9,
+      50,
       62
     ],
     "back": [
-      99.5,
+      0,
       62
     ],
     "locationReference": [
@@ -178,63 +178,63 @@ window.OSP_ILLUSTRATED_ROUTE = [
     "assets": [
       [
         "drain",
-        12.2,
-        80.8
+        22.3,
+        74.3
       ],
       [
         "cover",
-        85.6,
-        75.3
+        83.1,
+        72.7
       ],
       [
         "hydrant",
-        22.5,
-        64.7
+        29,
+        63.7
       ],
       [
         "meter",
-        15.8,
-        73.8
+        24.6,
+        69.1
       ],
       [
         "sewer",
-        30.9,
-        80.8
+        35.4,
+        76.9
       ],
       [
         "light",
-        29.2,
-        45.9
+        35.5,
+        50.7
       ],
       [
         "distribution",
-        78.7,
-        18.3
+        78.8,
+        19.2
       ],
       [
         "fiber",
-        71,
-        36.4
+        69.3,
+        39
       ],
       [
         "splice",
-        83.1,
-        34.3
+        82.5,
+        35.1
       ],
       [
         "slack",
-        89,
-        38.2
+        87,
+        37.8
       ],
       [
         "riser",
-        79.8,
-        59
+        80,
+        56.4
       ],
       [
         "tree",
-        16.2,
-        41.9
+        21.4,
+        42.3
       ]
     ]
   }
@@ -295,7 +295,7 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVi
     try {
       const pins=[...camera.querySelectorAll('[data-photo-x]')];
       if(renderer)renderer.setScene(node.src,pins,ready);
-      else renderer=window.createStreetPanorama(camera.querySelector('canvas'),pins,node.src,ready,[],{horizontalFov:90});
+      else renderer=window.createStreetPanorama(camera.querySelector('canvas'),pins,node.src,ready,[],{horizontalFov:90,seamBlend:.008});
     }
     catch(error){console.warn('Panorama unavailable',error);ready(false);}
     if(!renderer)ready(false);
