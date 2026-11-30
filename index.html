@@ -150,11 +150,17 @@ body { margin: 0; }
 .md-content[data-view="overview"]{padding-top:20px}
 .md-content[data-view="overview"] .md-utility-links{margin-bottom:12px}
 .md-content[data-view="overview"] h2{text-align:center;font-size:1.1rem}
-.md-street-world{width:min(100cqw,177.683cqh);aspect-ratio:1672/941}
+.md-street-world{width:min(100cqw,177.683cqh,var(--native-width,1672px));aspect-ratio:1672/941}
 .md-street-world>img{object-fit:contain}
 .md-street-camera{min-height:220px;flex:1 0 220px;max-height:680px}
 .md-utility-dialog .md-viewer{margin:10px 0 14px}
 .md-utility-dialog{max-width:780px;width:calc(100% - 32px);max-height:90dvh;overflow:auto}
+.md-content[hidden]{display:none!important}
+.md-route-modes{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.md-route-modes button{min-height:36px;padding:5px 12px;font-size:.8rem}
+.md-route-modes button[aria-pressed="true"]{background:#0b2545;color:white}
+.md-mouse-guide{display:flex;justify-content:center;gap:8px 18px;flex-wrap:wrap;font-size:.8rem;color:#315169;margin:0;padding:0;list-style:none}
+.md-zoom-note{text-align:center;font-size:.75rem;color:#315169;min-height:1.4em}
 @media(max-width:540px){.md-training-overview .md-utility-pin{min-width:26px;height:26px;font-size:.6rem!important}.md-training-overview figcaption{font-size:.6rem;bottom:4px;left:4px;max-width:90%}.md-street-camera{min-height:240px}.md-street-caption{font-size:.6rem}.md-content[data-view="overview"]{padding:14px 10px}}
 </style>
 <script src="./site-location.js?v=20261130-hialeah" defer></script>
@@ -171,7 +177,8 @@ body { margin: 0; }
     <span class="md-progress" role="status"></span>
   </header>
   <div class="md-tracking" role="status" aria-live="polite"></div>
-  <section class="md-content"></section>
+  <section class="md-content" id="md-real-content" data-view="realStreet" hidden></section>
+  <section class="md-content" id="md-practice-content"></section>
   <dialog class="md-utility-dialog" aria-labelledby="md-utility-title"></dialog>
   <noscript>Enable JavaScript to open the inspection route.</noscript>
 </main>
@@ -365,19 +372,27 @@ const stops = [
     return '<button type="button" class="md-secondary" data-view="summary">View Results</button>';
   }
 
+  function routeModes(active) {
+    return `<nav class="md-route-modes" aria-label="Inspection view">
+      <button class="md-secondary" type="button" data-view="realStreet" aria-pressed="${active === "realStreet"}">360° Street Route</button>
+      <button class="md-secondary" type="button" data-view="overview" aria-pressed="${active === "overview"}">Illustrated Exercises</button>
+      <button class="md-secondary" type="button" data-view="street" aria-pressed="${active === "street"}">UG / AE Close-ups</button>
+    </nav>`;
+  }
+
   function realStreetView() {
     const tasks = stops.map((stop, i) => `<button class="md-secondary" type="button" data-open="${i}">${escapeHtml(stop.title)}${stop.id in state.answers ? " ✓" : ""}</button>`).join("");
-    return `<div class="md-site-title"><h1 tabindex="-1">${escapeHtml(site.title)}</h1>
+    return `<div class="md-site-title"><h1 tabindex="-1">360° Street Route · ${escapeHtml(site.title)}</h1>
       <p>Selected location: ${site.selectedLatitude}, ${site.selectedLongitude} · Miami-Dade County, Florida</p></div>
-      <p class="md-site-note">Drag to look around. Use the Street View arrows to move along E 21st Street and the + / − controls to zoom.</p>
+      ${routeModes("realStreet")}
+      <ul class="md-mouse-guide" aria-label="Mouse controls"><li><strong>Drag</strong> · Look around 360°</li><li><strong>Click street arrows</strong> · Move forward / back</li><li><strong>Mouse wheel or + / −</strong> · Zoom</li></ul>
       <div class="md-real-viewer"><iframe title="Real Street View on E 21st Street, Hialeah" src="${escapeHtml(site.embedUrl)}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <div class="md-site-tools">
         <button class="md-secondary" type="button" data-site-start>Return to Start</button>
         <a class="md-secondary" href="${escapeHtml(site.streetViewUrl)}" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>
-        <button class="md-secondary" type="button" data-view="overview">Illustrated Exercises</button>
         ${summaryButton()}
       </div>
-      <p class="md-site-note">Starting panorama: ${escapeHtml(site.panoramaLabel)} · ${escapeHtml(site.captureDate)}. Capture position is approximately 13 m from the selected point. Internet connection required.</p>
+      <p class="md-site-note">Starting panorama: ${escapeHtml(site.panoramaLabel)} · ${escapeHtml(site.captureDate)} · Approximately 13 m from the selected point. Original Google imagery requires internet; sharpness depends on capture quality, zoom and tile loading.</p>
       <div class="md-site-questions" role="group" aria-label="Illustrated practice questions">${tasks}</div>
       <p class="md-site-note">Practice uses a Hialeah-inspired recreation with UG access points and AE fiber components. Added assets are not a verified inventory of this street.</p>`;
   }
@@ -387,7 +402,7 @@ const stops = [
     const links = viewpoints[0].assets.map(([id],i) => `<button class="md-utility-link" style="--utility-color:${utilities[id].color}" type="button" data-utility="${id}">${i+1} · ${escapeHtml(utilities[id].title)}</button>`).join("");
     return `<h1 tabindex="-1">E 21st Street · UG & AE Practice</h1>
       <p>Site-inspired recreation near 25.8415426, -80.2650244 · Hialeah</p>
-      <div class="md-site-tools"><button class="md-primary" type="button" data-view="street">Explore Assets & Close-ups</button><button class="md-secondary" type="button" data-view="realStreet">Real Street View</button>${summaryButton()}</div>
+      ${routeModes("overview")}
       <div class="md-training-overview">${image(street,viewpoints[0].alt,"Illustrative recreation · Added assets are not a verified site inventory",pins)}</div>
       <div class="md-utility-links" aria-label="Illustrated utilities">${links}</div>
       <p class="md-example-note">AE = aerial · UG = underground. UG systems are represented by surface access points; buried routes and connections require verification. Fiber components are illustrative additions, not confirmed assets on this street.</p>
@@ -412,7 +427,8 @@ const stops = [
       <button class="md-secondary" type="button" data-open="${index}">${escapeHtml(stop.title)}${stop.id in state.answers ? " ✓" : ""}</button>`).join("");
     return `<div class="md-street-head"><h1 tabindex="-1">Hialeah · Illustrated Asset Inspection</h1>
       <button class="md-secondary" type="button" data-view="overview">Overview</button></div>
-      <p id="md-street-guide">Site-inspired close-ups. Scroll to zoom, drag to pan and select an asset. Use Previous / Next to inspect details.</p>
+      ${routeModes("street")}
+      <p id="md-street-guide">Scroll to zoom, drag to pan and select an asset. For 360° movement along the real street, select 360° Street Route.</p>
       <div class="md-street-layout">
         <div class="md-street-camera" data-point="${state.viewpoint}" tabindex="0" role="group" aria-label="Route Viewer" aria-describedby="md-street-guide md-street-point">
           <div class="md-street-world"><img draggable="false" src="${current.photo}" alt="${escapeHtml(current.alt)}">${pins}</div>
@@ -429,6 +445,7 @@ const stops = [
           <button class="md-secondary" type="button" data-move="1" ${last ? "disabled" : ""}>Next →</button>
           <button class="md-secondary" type="button" data-center>Reset View</button>
         </div>
+        <div class="md-zoom-note" role="status" aria-live="polite"></div>
         <div class="md-street-tools">
           <div class="md-tool-options" role="group" aria-label="Street View tools">
             <button type="button" class="md-secondary" data-street-panel="assets" aria-controls="md-visible-assets" aria-pressed="${state.streetPanel === "assets"}">Visible Assets</button>
@@ -480,13 +497,31 @@ const stops = [
     const minimum = panorama ? minZoom : 1;
     camera.querySelector(".md-zoom output").textContent = `${Math.round(state.zoom * 100)}%`;
     camera.querySelector('[data-zoom-step="-1"]').disabled = state.zoom <= minimum;
-    camera.querySelector('[data-zoom-step="1"]').disabled = state.zoom >= maxZoom;
+    const limited = state.zoom >= imageZoomLimit(camera) - .001;
+    camera.querySelector('[data-zoom-step="1"]').disabled = limited;
+    root.querySelector(".md-zoom-note").textContent = limited ? "Image detail limit reached · Open the next close-up for another inspection view." : "Zoom is limited to the image’s available detail.";
+  }
+
+  function imageZoomLimit(camera) {
+    const world = camera.querySelector(".md-street-world");
+    const img = world.querySelector("img");
+    const pixels = img.naturalWidth || 1672;
+    return Math.max(1, Math.min(maxZoom, pixels / Math.max(1, world.clientWidth * (window.devicePixelRatio || 1))));
+  }
+
+  function fitStreetImage() {
+    const camera = root.querySelector(".md-street-camera");
+    if (!camera || state.view !== "street") return;
+    const world = camera.querySelector(".md-street-world");
+    const img = world.querySelector("img");
+    world.style.setProperty("--native-width", `${(img.naturalWidth || 1672) / (window.devicePixelRatio || 1)}px`);
+    setZoom(state.zoom);
   }
 
   function setZoom(magnification, x = state.lookX, y = state.lookY) {
     const camera = root.querySelector(".md-street-camera");
     const minimum = panorama ? minZoom : 1;
-    state.zoom = Math.max(minimum, Math.min(maxZoom, magnification));
+    state.zoom = Math.max(minimum, Math.min(imageZoomLimit(camera), magnification));
     updateZoomControls(camera);
     setLook(x, y);
   }
@@ -594,16 +629,26 @@ const stops = [
     panorama = null;
     const stop = stops[state.active];
     const views = { overview, realStreet: realStreetView, street: streetView, descent, stop: stopView, summary };
-    const content = root.querySelector(".md-content");
+    const realContent = root.querySelector("#md-real-content");
+    const practiceContent = root.querySelector("#md-practice-content");
+    const isReal = state.view === "realStreet";
+    realContent.hidden = !isReal;
+    practiceContent.hidden = isReal;
+    const content = isReal ? realContent : practiceContent;
     root.dataset.view = content.dataset.view = state.view;
-    content.innerHTML = views[state.view](stop);
+    // Keep Google's iframe mounted: opening an exercise must not reset the route.
+    if (!isReal || !content.firstElementChild) content.innerHTML = views[state.view](stop);
+    if (isReal) content.querySelectorAll("[data-open]").forEach(button => {
+      const task = stops[Number(button.dataset.open)];
+      button.textContent = task.title + (task.id in state.answers ? " ✓" : "");
+    });
     root.querySelector(".md-progress").textContent = `${Object.keys(state.answers).length} of ${stops.length} stops answered`;
     updateTrackingStatus();
     if (state.view === "street") {
-      updateZoomControls(root.querySelector(".md-street-camera"));
-      setLook(state.lookX, state.lookY);
+      fitStreetImage();
+      content.querySelector(".md-street-world img").addEventListener("load", fitStreetImage, { once: true });
     }
-    if (focusSelector) root.querySelector(focusSelector)?.focus({ preventScroll: state.view === "street" });
+    if (focusSelector) content.querySelector(focusSelector)?.focus({ preventScroll: state.view === "street" });
   }
 
   function updateTrackingStatus() {
@@ -759,7 +804,7 @@ const stops = [
   });
 
   window.addEventListener("resize", () => {
-    if (state.view === "street") setLook(state.lookX, state.lookY);
+    if (state.view === "street") fitStreetImage();
   });
 
   root.addEventListener("change", event => {

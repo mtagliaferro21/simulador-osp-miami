@@ -39,3 +39,9 @@ The real E 21st Street panorama remains the entry point. Illustrated Exercises n
 Five losslessly encoded WebP images (1672 × 941, no upscaling) show the overall street, aerial fiber detail, pole riser/access structure, storm inlet and tree/streetlight. Interactive cards cover Water, Sanitary Sewer, Stormwater, Power, Telco, fiber splice closure, slack storage and AE-to-UG transition. Underground routes are not drawn as visible or confirmed. Image inspection uses a rectilinear pan/zoom viewer; genuine 360° navigation stays in the real Street View tab.
 
 The four graded question IDs, answer choices and scoring remain unchanged. The new asset cards are explanatory, not additional graded questions. The SCORM builder includes only active assets, reducing download size; legacy panorama assets remain in the repository but are not used by the current exercise.
+
+## Integrated 360° route and native-detail zoom — 2026-11-30
+
+A shared mode bar connects the real 360° Street Route, Illustrated Exercises and UG / AE Close-ups. The Google iframe stays mounted while hidden so inspecting a question or illustration does not reset the learner's current street position or view. Only Return to Start deliberately reloads the starting panorama. Drag to rotate, click the native street arrows to move in either direction, and use the mouse wheel or native +/− controls to zoom.
+
+Illustrated images remain flat inspection photographs. Their fitted size and zoom cap account for natural image width, displayed width and device-pixel ratio, preventing enlargement beyond available source pixels. The real Google viewer controls its own imagery resolution and loading; the application cannot guarantee sharpness at every zoom level or during tile downloads.

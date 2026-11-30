@@ -85,3 +85,9 @@ El ZIP contiene las imágenes y scripts. No necesita claves, bases de datos exte
 La práctica ilustrativa ahora utiliza una recreación del entorno de Hialeah, cerca de las coordenadas seleccionadas. Incluye fibra AE (cable, splice closure, slack storage), riser AE–UG, handhole y accesos a Water, Sanitary Sewer y Stormwater. Son componentes didácticos añadidos; no constituyen un inventario verificado de E 21st Street. Las cinco imágenes mantienen su resolución nativa y se pueden inspeccionar con zoom, sin proyección esférica artificial. Street View real sigue disponible por separado.
 
 Se mantienen las cuatro preguntas y sus identificadores para conservar la compatibilidad de los registros. Las fichas nuevas de fibra no agregan preguntas calificadas. Reemplace el ZIP de la unidad por esta versión; actualizar GitHub no reemplaza automáticamente el paquete cargado en TalentLMS. El paquete ahora incluye únicamente las imágenes activas.
+
+### Recorrido 360° y conservación de la vista
+
+Use **360° Street Route** para recorrer la calle real: arrastre para girar, haga clic en las flechas sobre el pavimento para avanzar o retroceder y use la rueda del mouse o +/− para acercar y alejar. Puede cambiar a **Illustrated Exercises** o **UG / AE Close-ups** y regresar sin reiniciar la posición del recorrido durante la sesión. **Return to Start** sí restablece el punto inicial.
+
+El zoom de las ilustraciones se limita según los píxeles originales y la densidad de la pantalla. La nitidez del recorrido real depende de la captura y de la carga de Google Street View; no se promete zoom ilimitado sin pérdida de detalle. Esta actualización mantiene las preguntas, sus identificadores y el registro de intentos.
