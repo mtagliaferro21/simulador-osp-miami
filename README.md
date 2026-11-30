@@ -54,6 +54,37 @@ Buildless HTML/JS. `node --test tests/*.test.cjs` runs tracking, assessment,
 projection and ZIP tests. Build a SCORM package with:
 `python scripts/build-scorm.py /absolute/path/Fiberlog_OSP_SCORM12.zip`.
 
+## Separación del visor y la interfaz
+
+El recorrido 360° se carga en `simulator/index.html`, dentro de un iframe del
+mismo paquete. Tiene su propio documento, motor y estilos. Los cambios de CSS
+del visor no se propagan a la interfaz general.
+
+| Área | Archivos |
+| --- | --- |
+| Pantallas, preguntas y presentación general | `interface/app.js`, `interface/styles.css` |
+| Escenas y posiciones de los marcadores | `simulator/route-data.js` |
+| Navegación, cámara y controles del recorrido | `simulator/route.js` |
+| Proyección 360° | `simulator/panorama.js` |
+| Apariencia del visor | `simulator/styles.css` |
+| Comunicación entre interfaz y visor | `simulator/bridge.js`, `simulator/module.js`, `simulator/protocol.js` |
+| Álbum, rúbrica y comunicación con el LMS | `photo-album.js`, `assessment.js`, `tracking.js` |
+
+La interfaz conserva SCORM, los intentos, el álbum y la evaluación. El visor
+comunica visitas, orientación, selección de activos y capturas mediante
+`postMessage`, validando origen, ventana, canal y formato. No recibe identidad
+del alumno ni respuestas correctas, ni publica notas. El iframe separa DOM y
+CSS de código propio y confiable; no es una barrera contra código malicioso
+del mismo origen.
+
+Para probar, servir la raíz del proyecto mediante HTTP local (por ejemplo,
+Live Server en VS Code). Abrir `index.html`; el módulo necesita esa interfaz.
+Publicar juntas las carpetas `interface/` y `simulator/` y conservar sus rutas.
+El constructor SCORM incluye ambas. Los IDs, la revisión de preguntas y las
+claves de almacenamiento permanecen iguales. La integración se probó en el
+navegador y con pruebas automatizadas; debe validarse también con un alumno
+de prueba en el portal TalentLMS antes de sustituir una evaluación en uso.
+
 
 ## Revisión del documento de observaciones — 30 de noviembre de 2026
 

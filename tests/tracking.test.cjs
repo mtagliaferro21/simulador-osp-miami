@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { createOSPTracking, findAPI, duration } = require('../tracking.js');
 const html = fs.readFileSync(require('node:path').join(__dirname, '../index.html'), 'utf8');
-const questions = vm.runInNewContext(html.match(/const canonicalStops = (\[[\s\S]*?\n\]);/)[1]);
+const app = fs.readFileSync(require('node:path').join(__dirname, '../interface/app.js'), 'utf8');
+const questions = vm.runInNewContext(app.match(/const canonicalStops = (\[[\s\S]*?\n\]);/)[1]);
 function lms(values = {}) {
   const store = { 'cmi.core.student_id': 'student-123', 'cmi.core.student_name': 'Learner, Test',
     'cmi.core.lesson_mode': 'normal', 'cmi.suspend_data': '', 'cmi.interactions._count': '0', ...values };
@@ -138,9 +139,10 @@ test('session duration and parent/opener API discovery', () => {
 });
 test('page scripts parse and never erase prior answers during route review', () => {
   for (const script of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(script[1]);
-  assert.ok(!html.includes('state.answers = {};'));
-  assert.ok(html.includes('data-try-again'));
-  assert.ok(html.includes('data-export'));
+  new vm.Script(app);
+  assert.ok(!app.includes('state.answers = {};'));
+  assert.ok(app.includes('data-try-again'));
+  assert.ok(app.includes('data-export'));
 });
 test('final assessment cannot pass from quiz completion alone, then records rubric and resume',()=>{
  const api=lms(),t=create(api,{requireAssessment:true});

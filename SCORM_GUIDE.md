@@ -7,6 +7,21 @@ cerca de 25.8415426, -80.2650244. Incluye instalaciones AE y accesos superficial
 UG. Es una recreación didáctica aceptada, no un inventario real certificado.
 Conserva las preguntas, los intentos correctos/incorrectos y añade un álbum.
 
+## Actualización del visor independiente
+
+El recorrido está aislado dentro de `simulator/`, con estilos y código propios.
+La interfaz general está en `interface/`. El archivo de entrada sigue siendo
+`index.html` y únicamente la interfaz principal comunica los resultados a SCORM.
+El paquete ZIP incluye el visor: no se debe subir `simulator/index.html` como
+una actividad aparte ni extraerlo del ZIP.
+
+Esta reorganización conserva preguntas, reglas de aprobación, IDs y claves del
+álbum. Una actualización de GitHub no cambia automáticamente el ZIP ya subido
+a TalentLMS. Para actualizar una unidad existente, sustituir su paquete desde
+la edición del curso y verificar el comportamiento con un alumno de prueba;
+la conservación de progreso también depende de cómo el LMS gestione esa
+sustitución. No se modifican desde este proyecto las reglas del certificado.
+
 ## Regla de aprobación automática
 
 1. Visitar los tres puntos del recorrido.

@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const source=fs.readFileSync(require('node:path').join(__dirname,'../panorama.js'),'utf8');
+const source=fs.readFileSync(require('node:path').join(__dirname,'../simulator/panorama.js'),'utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function fixture(){
  const pending=[],loads=[],ready=[];let disposed=0,instances=0;

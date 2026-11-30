@@ -11,7 +11,7 @@ const sandbox = {window:{}, document:{createElement(){
   };}};
 }}};
 vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(path.join(root,'panorama.js'),'utf8'),sandbox);
+vm.runInContext(fs.readFileSync(path.join(root,'simulator/panorama.js'),'utf8'),sandbox);
 vm.runInContext(fs.readFileSync(path.join(root,'photo-details.js'),'utf8'),sandbox);
 let output;
 const context = {

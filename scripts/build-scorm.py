@@ -9,7 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path, help="Destination .zip, outside the published site")
 args = parser.parse_args()
-files = [ROOT / name for name in ["index.html", "locale-es.js", "panorama.js", "illustrated-route.js", "assessment.js", "album-zip.js", "photo-album.js", "photo-album.css", "site-location.js", "tracking.js", "tracking-config.js", "SCORM_GUIDE.md"]]
+files = [ROOT / name for name in ["index.html", "locale-es.js", "assessment.js", "album-zip.js", "photo-album.js", "photo-album.css", "site-location.js", "tracking.js", "tracking-config.js", "SCORM_GUIDE.md"]]
+files += sorted((ROOT / "interface").glob("*.js")) + sorted((ROOT / "interface").glob("*.css"))
+files += sorted(p for p in (ROOT / "simulator").iterdir() if p.suffix in {".html", ".js", ".css"})
 files.append(ROOT / "datos/fiberlog.png")
 files += [ROOT / "photos/hialeah" / name for name in ["drain.webp", "handhole.webp", "tree.webp", "fiber.webp", "overview.webp", "route-1.webp", "route-2.webp", "route-3.webp"]]
 paths = [str(p.relative_to(ROOT)) for p in files]
