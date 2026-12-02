@@ -42,7 +42,7 @@ test('photo responses correlate to requests and parent supplies canonical locati
  const f=fixture();f.init();const capture=f.viewer.capture();const request=f.sent.at(-1).message;
  f.emit('capture-result',{requestId:'unrelated',photo:f.photo});
  f.emit('capture-result',{requestId:request.requestId,photo:{...f.photo,viewpointName:'forged',source:'forged'}});
- const p=await capture;assert.equal(p.viewpointName,'Inicio del tramo');assert.match(p.source,/route-1.webp/);
+ const p=await capture;assert.equal(p.viewpointName,'Inicio · Hidrante');assert.match(p.source,/route-1.webp/);
  assert.equal(p.dataUrl,f.photo.dataUrl);assert.equal(f.timers.size,0);f.viewer.dispose();
 });
 test('malformed, timed-out and disposed captures reject instead of saving stale photos',async()=>{

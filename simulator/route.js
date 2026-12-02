@@ -2,7 +2,7 @@
 window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVisit=()=>{}, onPose=()=>{}) {
   const nodes = window.OSP_ILLUSTRATED_ROUTE;
   const numbers = Object.fromEntries(window.OSP_ROUTE_ASSET_IDS.map((id,i)=>[id,i+1]));
-  const pose = saved || {index:0,x:41.5,y:0,zoom:.8};
+  const pose = saved || {index:0,x:-(nodes[0].forward[0]/100-.5)*Math.PI*2/.005,y:0,zoom:.8};
   pose.zoom = Math.max(.8,Math.min(1.05,pose.zoom));
   pose.index = Math.max(0,Math.min(nodes.length-1,pose.index));
   let renderer, resize, drag, disposed=false, imageReady=false;
@@ -68,16 +68,41 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVi
     if(next===pose.index)return;
     pose.index=next;pose.x=-(nodes[next].forward[0]/100-.5)*Math.PI*2/.005;pose.y=0;pose.zoom=.8;mount('.ir-camera');
   }
+  function reset() {
+    pose.x=-(nodes[pose.index].forward[0]/100-.5)*Math.PI*2/.005;
+    pose.y=0;pose.zoom=.8;update();
+  }
+  function focusAsset(id) {
+    const find=node=>node.assets.find(a=>a[0]===id) || (id==='cover'&&node.assets.find(a=>a[0]==='telcoCover'));
+    let anchor=find(nodes[pose.index]);
+    if(!anchor){
+      // Assets belong to specific stops. Move to the nearest applicable stop.
+      const candidates=nodes.map((node,index)=>({index,anchor:find(node)})).filter(n=>n.anchor);
+      candidates.sort((a,b)=>Math.abs(a.index-pose.index)-Math.abs(b.index-pose.index));
+      if(!candidates.length)return;
+      const target=candidates[0];move(target.index-pose.index);anchor=target.anchor;
+    }
+    pose.x=-(anchor[1]/100-.5)*Math.PI*2/.005;pose.y=(.5-anchor[2]/100)*Math.PI/.005;update();
+  }
+  function command(action) {
+    if(disposed)return;
+    // Execute navigation directly. The sidebar must not depend on clicking a
+    // projected road arrow that may be hidden, clipped, or replaced on load.
+    if(action==='next')move(1);
+    else if(action==='previous')move(-1);
+    else if(action==='reset')reset();
+    else if(action==='zoom-in')zoom(.05);
+    else if(action==='zoom-out')zoom(-.05);
+    else if(action==='focus-splice')focusAsset('splice');
+    else if(action==='focus-cover')focusAsset('cover');
+  }
   host.addEventListener('click',event=>{
     const b=event.target.closest('button');if(!b || b.disabled)return;
     if(b.hasAttribute('data-route-step'))move(Number(b.dataset.routeStep));
     else if(b.hasAttribute('data-route-zoom'))zoom(Number(b.dataset.routeZoom)*.05);
-    else if(b.hasAttribute('data-route-reset')){pose.x=-(nodes[pose.index].forward[0]/100-.5)*Math.PI*2/.005;pose.y=0;pose.zoom=.8;update();}
+    else if(b.hasAttribute('data-route-reset'))reset();
     else if(b.hasAttribute('data-route-retry'))mount('.ir-camera');
-    else if(b.hasAttribute('data-route-focus')){
-      const anchor=nodes[pose.index].assets.find(a=>a[0]===b.dataset.routeFocus) || (b.dataset.routeFocus==='cover'&&nodes[pose.index].assets.find(a=>a[0]==='telcoCover'));
-      if(anchor){pose.x=-(anchor[1]/100-.5)*Math.PI*2/.005;pose.y=(.5-anchor[2]/100)*Math.PI/.005;update();}
-    }
+    else if(b.hasAttribute('data-route-focus'))focusAsset(b.dataset.routeFocus);
   },options);
   host.addEventListener('wheel',event=>{
     if(!event.target.closest('.ir-camera') || event.ctrlKey)return;
@@ -108,11 +133,7 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVi
     update();
   },options);
   mount();
-  return {pose,command(action){
-    if(disposed)return;
-    const selectors={'previous':'[data-route-step="-1"]','next':'[data-route-step="1"]','reset':'[data-route-reset]','zoom-in':'[data-route-zoom="1"]','zoom-out':'[data-route-zoom="-1"]','focus-splice':'[data-route-focus="splice"]','focus-cover':'[data-route-focus="cover"]'};
-    if(Object.hasOwn(selectors,action))host.querySelector(selectors[action])?.click();
-  },capture(){
+  return {pose,command,capture(){
     const dataUrl=imageReady?renderer?.capture():null;
     if(!dataUrl)throw new Error('Espera a que termine de cargar el panorama.');
     const node=nodes[pose.index];

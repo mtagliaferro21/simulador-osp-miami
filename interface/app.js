@@ -159,7 +159,7 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
   const utilityDialog = root.querySelector(".md-utility-dialog");
   let transitionTimer;
   let illustratedRoute;
-  const routePose = {index:0,x:41.5,y:0,zoom:.8};
+  const routePose = {index:0,x:-(window.OSP_ILLUSTRATED_ROUTE[0].forward[0]/100-.5)*Math.PI*2/.005,y:0,zoom:.8};
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, character =>
