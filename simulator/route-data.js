@@ -3,7 +3,7 @@
 window.OSP_ILLUSTRATED_ROUTE = [
   {
     "name": "Inicio del tramo",
-    "src": "./photos/hialeah/route-1.webp?v=20261130-seams",
+    "src": "./photos/hialeah/route-1.webp?v=20261202-natural",
     "forward": [
       46.7,
       62
@@ -82,7 +82,7 @@ window.OSP_ILLUSTRATED_ROUTE = [
   },
   {
     "name": "Power y Telco · Accesos UG",
-    "src": "./photos/hialeah/route-4.webp?v=20261130-five",
+    "src": "./photos/hialeah/route-4.webp?v=20261202-natural",
     "forward": [
       44.3,
       62
@@ -161,7 +161,7 @@ window.OSP_ILLUSTRATED_ROUTE = [
   },
   {
     "name": "Accesos a servicios",
-    "src": "./photos/hialeah/route-2.webp?v=20261130-seams",
+    "src": "./photos/hialeah/route-2.webp?v=20261202-natural",
     "forward": [
       44.4,
       62
@@ -240,7 +240,7 @@ window.OSP_ILLUSTRATED_ROUTE = [
   },
   {
     "name": "Fibra AE · Transición a UG",
-    "src": "./photos/hialeah/route-5.webp?v=20261130-five",
+    "src": "./photos/hialeah/route-5.webp?v=20261202-natural",
     "forward": [
       44.3,
       62
@@ -329,9 +329,9 @@ window.OSP_ILLUSTRATED_ROUTE = [
   },
   {
     "name": "Final del tramo",
-    "src": "./photos/hialeah/route-3.webp?v=20261130-seams",
+    "src": "./photos/hialeah/route-3.webp?v=20261202-natural",
     "forward": [
-      50,
+      46.7,
       62
     ],
     "back": [
@@ -347,17 +347,17 @@ window.OSP_ILLUSTRATED_ROUTE = [
       [
         "drain",
         22.3,
-        74.3
+        76.4
       ],
       [
         "cover",
-        83.1,
-        72.7
+        80,
+        70.5
       ],
       [
         "hydrant",
-        29,
-        63.7
+        29.7,
+        63.4
       ],
       [
         "meter",
@@ -366,38 +366,38 @@ window.OSP_ILLUSTRATED_ROUTE = [
       ],
       [
         "sewer",
-        35.4,
-        76.9
+        36.4,
+        77.1
       ],
       [
         "light",
         35.5,
-        50.7
+        47
       ],
       [
         "distribution",
-        78.8,
-        19.2
+        75.5,
+        20.5
       ],
       [
         "fiber",
-        69.3,
-        39
+        70,
+        37.7
       ],
       [
         "splice",
-        82.5,
-        35.1
+        79.2,
+        34.2
       ],
       [
         "slack",
-        87,
-        37.8
+        84.3,
+        36.8
       ],
       [
         "riser",
-        80,
-        56.4
+        76.2,
+        58.8
       ],
       [
         "tree",

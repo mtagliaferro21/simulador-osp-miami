@@ -57,7 +57,7 @@
     }
     root.addEventListener('message',receive);root.addEventListener('resize',layout);
     const resize=new ResizeObserver(layout);resize.observe(host);
-    frame.src=new URL('./simulator/index.html?v=20261130-five',document.baseURI).href;
+    frame.src=new URL('./simulator/index.html?v=20261202-natural',document.baseURI).href;
     host.replaceChildren(status,frame);
     readyTimer=setTimeout(()=>{if(!initialized&&!disposed){status.textContent='No se pudo cargar el recorrido. ';const retry=document.createElement('button');retry.type='button';retry.className='md-secondary';retry.textContent='Reintentar';retry.onclick=()=>{frame.src=frame.src;status.textContent='Cargando recorrido…';};status.append(retry);}},20000);
     return {
