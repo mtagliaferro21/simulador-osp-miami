@@ -16,3 +16,17 @@ test('off-frame, enlarged, undocumented and misclassified captures cannot pass',
  for(const mod of [{nativeScale:1.2},{category:'Telco'},{observation:'ok'},{framing:{visible:false}},{dataUrl:'javascript:alert(1)'},{width:200},{sourceKind:'real-field-photo'}])assert.equal(A.assessPhoto({...p,...mod}).passed,false);
 });
 test('album text is escaped',()=>assert.equal(A.escape('<script>"&'), '&lt;script&gt;&quot;&amp;'));
+test('legacy overhead photos retain their grade and export with current terminology',()=>{
+ const old={...photo('splice','detail'),setting:'AE',viewpointName:'Final · Alumbrado y fibra AE',observation:'Original student observation mentions AE equipment.'};
+ const updated=A.normalizePhoto(old);
+ assert.equal(updated.setting,'OH');
+ assert.equal(updated.viewpointName,'Final · Alumbrado y fibra OH');
+ assert.equal(updated.observation,old.observation);
+ assert.equal(updated.dataUrl,old.dataUrl);
+ assert.equal(old.setting,'AE');
+ assert.equal(A.assessPhoto(old).passed,true);
+ assert.equal(A.assessPhoto(updated).passed,true);
+ assert.equal(A.assessPhoto({...updated,setting:'UG'}).passed,false);
+ assert.deepEqual(A.normalizePhoto(updated),updated);
+ assert.equal(A.targets.splice.title,'OH Fiber Splice Closure');
+});

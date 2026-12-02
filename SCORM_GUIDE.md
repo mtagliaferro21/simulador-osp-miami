@@ -3,7 +3,7 @@
 ## Qué contiene
 
 Recorrido ilustrativo 360° de cinco puntos inspirado en E 21st Street, Hialeah,
-cerca de 25.8415426, -80.2650244. Incluye instalaciones AE y accesos superficiales
+cerca de 25.8415426, -80.2650244. Incluye instalaciones OH y accesos superficiales
 UG. Es una recreación didáctica aceptada, no un inventario real certificado.
 Conserva las preguntas, los intentos correctos/incorrectos y añade un álbum.
 
@@ -26,7 +26,7 @@ sustitución. No se modifican desde este proyecto las reglas del certificado.
 
 1. Visitar los cinco puntos del recorrido.
 2. Guardar una toma de contexto y otra de detalle de cada objetivo:
-   - AE Fiber Splice Closure: Telco / AE.
+   - OH Fiber Splice Closure: Telco / OH.
    - UG Access Cover: Unverified / UG; su apariencia no confirma el servicio.
    - Storm Drain Inlet: Stormwater / UG.
 3. Cada fotografía debe cumplir encuadre, márgenes y tamaño del objetivo;

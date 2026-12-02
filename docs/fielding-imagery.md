@@ -26,7 +26,7 @@ These are appearance references, not surveyed one-to-one viewpoint mappings.
 The five scenes are separate generated panoramas, not a photogrammetrically
 continuous reconstruction. Objects are distributed between stops, with hotspots
 and initial viewing directions aligned to each replacement. Stable asset IDs
-are explicitly retained. AE/UG focus can move to the nearest stop containing
+are explicitly retained. OH/UG focus can move to the nearest stop containing
 that instructional object. Captured photos retain their own pixels and source
 version.
 
@@ -42,5 +42,5 @@ published version during our browser check; this change removes that dependency.
 Validation: 37 automated project checks passed, including five-stop forward/back
 navigation without projected arrow elements, boundary clamping, rapid commands,
 stale image completion, focus and disposal. Browser checks covered 1→5→1 with
-distinct scenes, AE focus and capture into the existing album form. SCORM
+distinct scenes, OH focus and capture into the existing album form. SCORM
 packaging includes the same five revised assets.

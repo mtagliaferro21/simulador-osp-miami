@@ -37,7 +37,7 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVi
       <span class="md-street-index" role="status">Punto ${pose.index+1} de ${nodes.length} · ${node.name}</span>
       <button type="button" class="md-secondary" data-route-step="1" ${pose.index===nodes.length-1?'disabled':''}>Siguiente</button>
       <button type="button" class="md-secondary" data-route-reset>Restablecer vista</button></div>
-      <div class="md-street-bar ir-focus"><button type="button" class="md-secondary" data-route-focus="splice">Observar fibra AE</button><button type="button" class="md-secondary" data-route-focus="cover">Observar acceso UG</button></div>`;
+      <div class="md-street-bar ir-focus"><button type="button" class="md-secondary" data-route-focus="splice">Observar fibra OH</button><button type="button" class="md-secondary" data-route-focus="cover">Observar acceso UG</button></div>`;
     const camera=host.querySelector('.ir-camera');
     if(previousCanvas)camera.querySelector("canvas").replaceWith(previousCanvas);
     function ready(ok) {

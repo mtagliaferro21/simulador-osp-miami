@@ -217,7 +217,7 @@ window.OSP_ILLUSTRATED_ROUTE = [
     ]
   },
   {
-    "name": "Final · Alumbrado y fibra AE",
+    "name": "Final · Alumbrado y fibra OH",
     "src": "./photos/hialeah/route-3.webp?v=20261202-route",
     "forward": [
       47.6,

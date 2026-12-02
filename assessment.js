@@ -2,12 +2,18 @@
 (function(root){
   'use strict';
   const targets={
-    splice:{title:'AE Fiber Splice Closure',category:'Telco',setting:'AE',photo:'fiber',box:[.45,.42,.67,.62]},
+    splice:{title:'OH Fiber Splice Closure',category:'Telco',setting:'OH',photo:'fiber',box:[.45,.42,.67,.62]},
     cover:{title:'UG Access Cover',category:'Unverified',setting:'UG',photo:'handhole',box:[.42,.59,.95,.94]},
     drain:{title:'Storm Drain Inlet',category:'Stormwater',setting:'UG',photo:'drain',box:[.16,.43,.83,.97]}
   };
   const required=Object.keys(targets).flatMap(id=>['context','detail'].map(kind=>({id,kind,label:targets[id].title+' · '+(kind==='context'?'Contexto':'Detalle')})));
+  // Keep previously saved captures valid after the overhead terminology change.
+  function normalizePhoto(p){
+    return {...p,setting:p.setting==='AE'?'OH':p.setting,
+      viewpointName:typeof p.viewpointName==='string'?p.viewpointName.replace(/\bAE\b/g,'OH'):p.viewpointName};
+  }
   function assessPhoto(p){
+    p=normalizePhoto(p);
     const t=targets[p.asset], checks=[];
     const add=(name,ok)=>checks.push({name,ok:!!ok});
     add('Captura válida del simulador',p.sourceKind==='training-recreation'&&!!p.capturedAt&&!!p.dataUrl?.startsWith('data:image/jpeg;base64,'));
@@ -26,6 +32,6 @@
     return {passed:routeComplete&&questionsComplete&&slots.every(s=>s.passed),score,slots,routeComplete,questionsComplete,acceptedPhotos:slots.filter(s=>s.passed).length};
   }
   function escape(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  root.OSPAssessment={targets,required,assessPhoto,evaluate,escape};
+  root.OSPAssessment={targets,required,normalizePhoto,assessPhoto,evaluate,escape};
   if(typeof module!=='undefined')module.exports=root.OSPAssessment;
 })(typeof window==='undefined'?globalThis:window);

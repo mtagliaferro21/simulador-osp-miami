@@ -9,7 +9,7 @@ The separate Real Location Reference preserves the official Google embed.
 
 - Drag to rotate; click route arrows or Previous / Next to travel between five viewpoints.
 - Mouse wheel and +/- control zoom; Expand Viewer increases working space.
-- Select a utility to inspect its card. The AE fiber closure, access cover and
+- Select a utility to inspect its card. The OH fiber closure, access cover and
   storm inlet cards include Open Detail Camera.
 - Take Photo saves exactly the rendered panorama orientation, without markers.
 - Detail Camera uses the original rectilinear images and caps zoom at 1:1 source

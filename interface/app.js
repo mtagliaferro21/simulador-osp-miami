@@ -113,16 +113,16 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
 
   // All positions below belong to generated, site-inspired training images.
   Object.assign(utilities, {
-    fiber: {title:"Lashed Fiber-Optic Cable",service:"Telco · AE",mark:"FIBER",color:"#146052",photo:"fiber",
-      visible:"El cable inferior de comunicaciones se apoya en un Messenger Strand. En este ejercicio representa fibra AE; el Crossarm superior sostiene los conductores Power.",
+    fiber: {title:"Lashed Fiber-Optic Cable",service:"Telco · OH",mark:"FIBER",color:"#146052",photo:"fiber",
+      visible:"El cable inferior de comunicaciones se apoya en un Messenger Strand. En este ejercicio representa fibra OH; el Crossarm superior sostiene los conductores Power.",
       evidence:"La apariencia del cable no confirma que sea fibra ni su propietario. Verifica Cable Tags, registros del operador, Attachment Heights y requisitos de Clearance."},
-    splice: {title:"Fiber Splice Closure",service:"Telco · AE",mark:"SPLICE",color:"#146052",photo:"fiber",
+    splice: {title:"Fiber Splice Closure",service:"Telco · OH",mark:"SPLICE",color:"#146052",photo:"fiber",
       visible:"Un Splice Closure negro y sellado se ubica junto al poste, en el espacio de comunicaciones. En este ejercicio aloja los empalmes de fibra.",
       evidence:"Verifica el Closure ID, operador, registros de empalme y ruta del cable. Un Closure visible no confirma capacidad disponible ni permiso de conexión."},
-    slack: {title:"Fiber Slack Storage",service:"Telco · AE",mark:"SLACK",color:"#146052",photo:"fiber",
+    slack: {title:"Fiber Slack Storage",service:"Telco · OH",mark:"SLACK",color:"#146052",photo:"fiber",
       visible:"Un lazo organizado de Slack Storage conserva longitud adicional de cable junto al Splice Closure.",
       evidence:"Verifica el hardware de Slack Storage, el radio mínimo de curvatura y los soportes requeridos por el operador. No estimes fibra disponible a partir de una fotografía."},
-    riser: {title:"AE-to-UG Riser",service:"Telco · AE / UG",mark:"RISER",color:"#146052",photo:"handhole",
+    riser: {title:"OH-to-UG Riser",service:"Telco · OH / UG",mark:"RISER",color:"#146052",photo:"handhole",
       visible:"Un Riser protector desciende por el poste y entra al terreno junto a una estructura de acceso cerrada. La ruta enterrada no es visible.",
       evidence:"Verifica la continuidad del cable, ruta del Conduit, conexión al Handhole y profundidad mediante registros o verificación de campo autorizada. La proximidad no demuestra conexión."},
     meter: {title:"Water Meter Box",service:"Water · UG Access",mark:"WATER",color:"#075985",
@@ -137,11 +137,11 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
   utilities.light.photo="tree";
   utilities.distribution.photo="fiber";
   const viewpoints = [
-    {photo:street,name:"E 21st Street · UG & AE Recreation",alt:"Site-inspired Hialeah street with surface utility access and aerial fiber components.",
+    {photo:street,name:"E 21st Street · UG & OH Recreation",alt:"Site-inspired Hialeah street with surface utility access and overhead fiber components.",
       assets:[["drain",16,93],["cover",87,81],["hydrant",15,73],["meter",10,84],["sewer",36,91],["light",22,47],["distribution",77,12],["fiber",64,38],["splice",84,30],["slack",91,36],["riser",79,66],["tree",5,43]]},
-    {photo:"./photos/hialeah/fiber.webp",name:"AE · Fiber Cable, Splice & Slack",alt:"Close-up of fiber cable, splice closure and slack below power conductors.",
+    {photo:"./photos/hialeah/fiber.webp",name:"OH · Fiber Cable, Splice & Slack",alt:"Close-up of fiber cable, splice closure and slack below power conductors.",
       assets:[["fiber",24,61],["splice",57,55],["slack",81,69],["distribution",43,16],["riser",40,76]]},
-    {photo:"./photos/hialeah/handhole.webp",name:"AE / UG · Riser & Access Structure",alt:"Pole riser enters the ground beside a closed rectangular access cover.",assets:[["riser",32,56],["cover",65,79]]},
+    {photo:"./photos/hialeah/handhole.webp",name:"OH / UG · Riser & Access Structure",alt:"Pole riser enters the ground beside a closed rectangular access cover.",assets:[["riser",32,56],["cover",65,79]]},
     {photo:"./photos/hialeah/drain.webp",name:"UG · Stormwater Surface Access",alt:"Close-up of a storm inlet and water meter box.",assets:[["drain",47,74],["meter",71,20]]},
     {photo:"./photos/hialeah/tree.webp",name:"Site Features · Tree & Streetlight",alt:"Tree and streetlight beside the sidewalk in the recreated Hialeah streetscape.",assets:[["tree",44,65],["light",70,49]]}
   ];
@@ -187,7 +187,7 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
   }
   function routeTitle(real=false) {
     return `<header class="field-title"><h1 tabindex="-1">E 21st Street · Hialeah</h1>
-      <p>${real?'Referencia de ubicación real':'Práctica UG & AE · Recreación didáctica'} · ${site.selectedLatitude}, ${site.selectedLongitude}</p></header>`;
+      <p>${real?'Referencia de ubicación real':'Práctica UG & OH · Recreación didáctica'} · ${site.selectedLatitude}, ${site.selectedLongitude}</p></header>`;
   }
   function realStreetView() {
     return `${routeTitle(true)}<div class="field-workspace">
@@ -222,11 +222,11 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
         <div class="field-sidebar-body">
           <div class="field-actions field-camera-actions"><button type="button" class="md-primary" data-take-photo>Tomar foto</button><button type="button" class="md-secondary" data-open-album>Álbum de fotografías</button></div>
           <button type="button" class="md-secondary field-wide" data-expand-route aria-pressed="${root.classList.contains('ir-expanded')}">${root.classList.contains('ir-expanded')?'Salir de vista ampliada':'Ampliar visor'}</button>
-          <div class="field-actions field-focus"><button type="button" class="md-secondary" data-viewer-command="focus-splice" disabled>Observar fibra AE</button><button type="button" class="md-secondary" data-viewer-command="focus-cover" disabled>Observar acceso UG</button></div>
+          <div class="field-actions field-focus"><button type="button" class="md-secondary" data-viewer-command="focus-splice" disabled>Observar fibra OH</button><button type="button" class="md-secondary" data-viewer-command="focus-cover" disabled>Observar acceso UG</button></div>
           <div class="field-tabs" aria-label="Contenido de inspección"><button type="button" data-inspection-tab="assets" aria-pressed="true">Activos</button><button type="button" data-inspection-tab="tasks" aria-pressed="false">Preguntas</button></div>
           <section data-inspection-panel="assets" aria-label="Directorio de activos"><div class="field-asset-list">${links}</div></section>
           <section data-inspection-panel="tasks" aria-label="Preguntas de inspección" hidden><div class="field-task-list">${taskButtons()}</div></section>
-          <p class="field-note">AE = Aerial · UG = Underground. Activos ilustrativos; las conexiones enterradas requieren verificación.</p>
+          <p class="field-note">OH = Overhead · UG = Underground. Activos ilustrativos; las conexiones enterradas requieren verificación.</p>
         </div>
         <div class="field-sidebar-footer">${routeModes("overview")}${summaryButton()}</div>
       </aside></div>`;

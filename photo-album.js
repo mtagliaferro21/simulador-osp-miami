@@ -15,7 +15,7 @@ root.createOSPPhotoAlbum=function({tracker,site,route,questions}){
    request.onupgradeneeded=()=>request.result.createObjectStore('albums');
    request.onerror=()=>{storageError='No se pudieron restaurar las fotos. Mantén esta página abierta y exporta el álbum antes de salir.';loaded=true;resolve();};
    request.onsuccess=()=>{db=request.result;const read=db.transaction('albums').objectStore('albums').get(key);
-     read.onsuccess=()=>{const data=read.result;if(data?.version===1&&data.owner===owner){photos=data.photos||[];visited=root.OSPRestoreRouteVisits(data);}loaded=true;resolve();};
+     read.onsuccess=()=>{const data=read.result;if(data?.version===1&&data.owner===owner){photos=(data.photos||[]).map(A.normalizePhoto);visited=root.OSPRestoreRouteVisits(data);}loaded=true;resolve();};
      read.onerror=()=>{storageError='No se pudo leer el álbum guardado.';loaded=true;resolve();};};
  });
  async function persist(){
@@ -28,7 +28,7 @@ root.createOSPPhotoAlbum=function({tracker,site,route,questions}){
  function status(message){dialog.querySelector('[data-status]').textContent=message;}
  function checklist(r){return `<div class="pa-checklist">${r.slots.map(s=>`<span class="${s.passed?'pa-ok':'pa-fail'}">${s.passed?'✓':'○'} ${e(s.label)}</span>`).join('')}</div>`;}
  async function open(){await ready;const r=result(),s=tracker.snapshot();
-  show(`${note()}<p><strong>Requisitos:</strong> fotografías de contexto y detalle de AE Fiber Splice Closure, UG Access Cover y Storm Drain Inlet. Recorre los ${route.length} puntos y responde correctamente las cuatro preguntas.</p>
+  show(`${note()}<p><strong>Requisitos:</strong> fotografías de contexto y detalle de OH Fiber Splice Closure, UG Access Cover y Storm Drain Inlet. Recorre los ${route.length} puntos y responde correctamente las cuatro preguntas.</p>
    <p>Requisitos fotográficos aceptados: <strong>${r.acceptedPhotos}/6</strong> · Recorrido: <strong>${visited.length}/${route.length}</strong> puntos · Preguntas: <strong>${questions.filter((q,i)=>s.rows[i].last===q.correct).length}/4</strong></p>${checklist(r)}
    <p class="pa-note">La validación utiliza el encuadre, la resolución nativa del detalle, la clasificación y la documentación completada. No evalúa mediante IA la exactitud del texto libre ni la competencia fotográfica en campo real.</p>
    <div class="pa-actions"><button data-export-album ${photos.length?'':'disabled'}>Exportar álbum</button><button data-submit-assessment class="pa-primary" ${locked()?'disabled':''}>Evaluar entrega final</button></div>
@@ -40,7 +40,7 @@ root.createOSPPhotoAlbum=function({tracker,site,route,questions}){
   show(`<form class="pa-form"><div class="pa-grid"><div><img class="pa-preview" src="${p.dataUrl}" alt="Tu captura con la cámara simulada"><p class="pa-note">${e(kindLabel(p.kind))} · ${e(pointLabel(p.viewpointName))} · ${e(p.capturedAt)}</p><div data-checks></div></div><div>
    <label>Activo<select name="asset">${Object.entries(A.targets).map(([id,a])=>`<option value="${id}" ${p.asset===id?'selected':''}>${e(a.title)}</option>`).join('')}</select></label>
    <label>Categoría del servicio<select name="category"><option value="">Selecciona una categoría</option>${['Water','Power','Telco','Stormwater','Sewer','Unverified'].map(v=>`<option value="${v}" ${p.category===v?'selected':''}>${v==='Unverified'?'Por verificar':v}</option>`).join('')}</select></label>
-   <label>Instalación<select name="setting"><option value="">Selecciona una instalación</option>${['AE','UG'].map(v=>`<option ${p.setting===v?'selected':''}>${v}</option>`).join('')}</select></label>
+   <label>Instalación<select name="setting"><option value="">Selecciona una instalación</option>${['OH','UG'].map(v=>`<option ${p.setting===v?'selected':''}>${v}</option>`).join('')}</select></label>
    <label>ID de fotografía / activo<input name="assetId" maxlength="60" required minlength="3" value="${e(p.assetId||'')}"></label>
    <label>Observación visible<textarea name="observation" maxlength="600" required minlength="20" placeholder="Describe lo que realmente se observa.">${e(p.observation||'')}</textarea></label>
    <label>Información por verificar<textarea name="verification" maxlength="600" required minlength="20" placeholder="Indica qué no puede confirmarse con la imagen y qué verificación se necesita.">${e(p.verification||'')}</textarea></label>
