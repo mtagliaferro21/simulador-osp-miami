@@ -1,5 +1,38 @@
 # Fielding route imagery
 
+## 2026-12-03 second Word review — partial corrections
+
+Source: `simulacion.docx`, 26 annotated screenshots. This revision changes six
+image assets, not the approved UI, five-stop sequence, album, questions or scoring.
+
+- Stops 1–3: removed the incorrect spans across/to metal streetlights and routed
+  Power/Telco along the wooden utility pole line on the same sidewalk.
+- Stop 2 rear view: corrected the wooden-pole connections and modestly widened
+  the distant travel lanes.
+- Stop 3 rear view: moved the wooden pole line from the right to the left sidewalk,
+  as specifically marked in the Word.
+- Stop 4 rear view: replaced malformed signal heads with three-lens heads showing
+  one illuminated indication each.
+
+**Still open:** global sharpness, straight/continuous curbs through every viewing
+angle, rear-overlay boundaries, and the distorted spans at stops 4 and 5. Native
+full-panorama dimensions are still 1774 × 887; rear views are 1536 × 1024. No
+resolution increase or seam-free result is claimed. Two candidate regenerations
+were rejected because they changed the intersection or worsened conductor
+curvature after spherical projection. Those candidates are not deployed.
+
+The new prompts were precise object edits: remove wires from streetlights and
+connect same-side wooden poles; move the third rear-view pole line left; correct
+fourth rear-view signal heads. Built-in image editing produced these six assets;
+lossless WebP conversion preserves their native pixels. Perspective overlays
+were not expanded because independent generated views introduce new mismatches.
+
+This batch does not satisfy full photographic/geometry acceptance for the final
+assessment. Closing the remaining items requires a coherent, higher-resolution
+360 source (captured or rendered from one consistent scene), not further local
+image sharpening or unregistered overlay images. Existing generated imagery must
+remain identified as an educational recreation, not a verified field inventory.
+
 ## 2026-12-03 Word feedback revision
 
 The five original scene compositions were revised to repair disconnected or

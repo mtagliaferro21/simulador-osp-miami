@@ -31,7 +31,7 @@ test('each rear seam has a native detail image and calibrated anchors stay withi
   assert.ok(node.longitudeRange[1]>node.longitudeRange[0]);
   assert.equal(node.details.length,1);
   const detail=node.details[0];assert.equal(detail.yaw,180);assert.equal(detail.pitch,0);
-  assert.ok(fs.statSync(path.join(root,detail.src)).size>10000);
+  assert.ok(fs.statSync(path.join(root,detail.src.split('?')[0])).size>10000);
   assert.equal(node.back[0],0);
  }
 });
