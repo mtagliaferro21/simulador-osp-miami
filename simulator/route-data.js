@@ -3,7 +3,7 @@
 window.OSP_ILLUSTRATED_ROUTE = [
   {
     "name": "Inicio · Hidrante",
-    "src": "./photos/hialeah/route-1.webp?v=20261202-route",
+    "src": "./photos/hialeah/route-1.webp?v=20261203-feedback",
     "forward": [
       49.5,
       62
@@ -53,7 +53,7 @@ window.OSP_ILLUSTRATED_ROUTE = [
   },
   {
     "name": "Poste con transformador · Power y Telco",
-    "src": "./photos/hialeah/route-4.webp?v=20261202-route",
+    "src": "./photos/hialeah/route-4.webp?v=20261203-feedback",
     "forward": [
       43.8,
       62
@@ -113,7 +113,7 @@ window.OSP_ILLUSTRATED_ROUTE = [
   },
   {
     "name": "Tapa de acceso · Aproximación al cruce",
-    "src": "./photos/hialeah/route-2.webp?v=20261202-route",
+    "src": "./photos/hialeah/route-2.webp?v=20261203-feedback",
     "forward": [
       44.6,
       62
@@ -163,7 +163,7 @@ window.OSP_ILLUSTRATED_ROUTE = [
   },
   {
     "name": "Drenaje · Tramo después del cruce",
-    "src": "./photos/hialeah/route-5.webp?v=20261202-route",
+    "src": "./photos/hialeah/route-5.webp?v=20261203-feedback",
     "forward": [
       50.1,
       62
@@ -218,7 +218,7 @@ window.OSP_ILLUSTRATED_ROUTE = [
   },
   {
     "name": "Final · Alumbrado y fibra OH",
-    "src": "./photos/hialeah/route-3.webp?v=20261202-route",
+    "src": "./photos/hialeah/route-3.webp?v=20261203-feedback",
     "forward": [
       47.6,
       62
@@ -277,6 +277,21 @@ window.OSP_ILLUSTRATED_ROUTE = [
     ]
   }
 ];
+
+// These generated sources include duplicated rear-road margins. Calibrate the
+// usable revolution instead of projecting both copies as separate streets.
+// Anchor coordinates undergo the same mapping as the source pixels.
+const routeLongitudeRanges = [[.026,.982],[.026,.994],[.003,.988],[.006,.984],[.006,.994]];
+window.OSP_ILLUSTRATED_ROUTE.forEach((node,index)=>{
+  const range=routeLongitudeRanges[index];
+  const remap=x=>(x/100-range[0])/(range[1]-range[0])*100;
+  node.longitudeRange=range;
+  node.assets=node.assets.map(([id,x,y])=>[id,remap(x),y]);
+  node.forward=[remap(node.forward[0]),node.forward[1]];
+  node.back=[0,node.back[1]];
+  node.details=[{src:`./photos/hialeah/details/point-${index+1}-back.webp`,yaw:180,pitch:0,angle:45}];
+
+});
 
 // Keep numbering stable independently of which viewpoint contains each asset.
 window.OSP_ROUTE_ASSET_IDS = ["drain", "cover", "hydrant", "meter", "sewer", "light", "distribution", "fiber", "splice", "slack", "riser", "tree", "transformer", "telecom", "telcoCover"];

@@ -5,15 +5,15 @@ const vm=require('node:vm');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../simulator/panorama.js'),'utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function fixture(){
- const pending=[],loads=[],ready=[];let disposed=0,instances=0;
+ const pending=[],loads=[],ready=[],ranges=[];let disposed=0,instances=0;
  class MockImage{set src(value){this.url=value;pending.push(this);}decode(){return Promise.resolve();}}
  const w={};const scope={window:w,Image:MockImage,console,Map,Promise,setTimeout,clearTimeout,requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}};
  vm.createContext(scope);vm.runInContext(source,scope);
- scope.createPanoramaGraphics=()=>{instances++;return {density:()=>1,clearDetails(){},load(img){loads.push(img.url);},draw(){},dispose(){disposed++;}};};
+ scope.createPanoramaGraphics=()=>{instances++;return {density:()=>1,setLongitudeRange(range){ranges.push(Array.from(range));},clearDetails(){},load(img){loads.push(img.url);},draw(){},dispose(){disposed++;}};};
  const canvas={clientWidth:100,clientHeight:100,width:100,height:100,getContext:()=>({}),addEventListener(){},toDataURL:()=> 'data:image/jpeg;base64,photo'};
  const viewer=w.createStreetPanorama(canvas,[],'one',ok=>ready.push(['one',ok]));
  const complete=url=>{const img=pending.find(x=>x.url===url);assert.ok(img);img.onload();};
- return {w,viewer,pending,loads,ready,complete,instances:()=>instances,disposed:()=>disposed};
+ return {w,viewer,pending,loads,ready,ranges,complete,instances:()=>instances,disposed:()=>disposed};
 }
 test('route steps reuse decoded images and one graphics context',async()=>{
  const f=fixture();f.complete('one');await tick();
@@ -35,4 +35,12 @@ test('failed image requests can be retried',async()=>{
  const f=fixture();f.pending[0].onerror();await tick();assert.deepEqual(f.ready,[['one',false]]);
  f.viewer.setScene('one',[],ok=>f.ready.push(['retry',ok]));assert.equal(f.pending.length,2);
  f.pending[1].onload();await tick();assert.deepEqual(f.ready,[['one',false],['retry',true]]);
+});
+test('scene calibration changes with the image and resets for uncalibrated sources',async()=>{
+ const f=fixture();f.complete('one');await tick();
+ f.viewer.setScene('two',[],()=>{},[],{longitudeRange:[.026,.982]});
+ f.complete('two');await tick();
+ f.viewer.setScene('one',[]);await tick();
+ assert.deepEqual(f.ranges,[[0,1],[.026,.982],[0,1]]);
+ f.viewer.dispose();
 });

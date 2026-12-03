@@ -9,6 +9,7 @@ function createPanoramaGraphics(gl, options = {}) {
     uniform vec2 spread;
     uniform vec2 turn;
     uniform float seamBlend;
+    uniform vec2 longitudeRange;
     uniform sampler2D detail0;
     uniform sampler2D detail1;
     uniform sampler2D detail2;
@@ -34,12 +35,13 @@ function createPanoramaGraphics(gl, options = {}) {
       c = cos(turn.x); s = sin(turn.x);
       v = vec3(c*v.x+s*v.z, v.y, c*v.z-s*v.x);
       vec2 st = vec2(fract(.5+atan(v.x,v.z)/(2.0*PI)), .5-asin(clamp(v.y,-1.0,1.0))/PI);
-      vec3 base = texture2D(photo, st).rgb;
+      vec2 sampleST = vec2(mix(longitudeRange.x, longitudeRange.y, st.x), st.y);
+      vec3 base = texture2D(photo, sampleST).rgb;
       // Feather only the wrap boundary of the corrected training panoramas.
       // The road geometry is supplied by the image; this smooths residual color differences.
       if (seamBlend > 0.0) {
         float weight = .5 * (1.0 - smoothstep(0.0, seamBlend, min(st.x, 1.0-st.x)));
-        base = mix(base, texture2D(photo, vec2(1.0-st.x, st.y)).rgb, weight);
+        base = mix(base, texture2D(photo, vec2(mix(longitudeRange.x, longitudeRange.y, 1.0-st.x), st.y)).rgb, weight);
       }
       vec4 color = vec4(base,1.);
       vec4 d = projectDetail(v, detailCamera[0]);
@@ -82,6 +84,8 @@ function createPanoramaGraphics(gl, options = {}) {
   const spread = gl.getUniformLocation(program, "spread");
   const turn = gl.getUniformLocation(program, "turn");
   gl.uniform1f(gl.getUniformLocation(program, "seamBlend"), options.seamBlend || 0);
+  const longitudeRangeLocation = gl.getUniformLocation(program, "longitudeRange");
+  gl.uniform2f(longitudeRangeLocation, 0, 1);
   const detailTextures = [];
   const detailCameras = gl.getUniformLocation(program, "detailCamera[0]");
   const detailReady = gl.getUniformLocation(program, "detailReady[0]");
@@ -107,6 +111,7 @@ function createPanoramaGraphics(gl, options = {}) {
   gl.uniform1i(gl.getUniformLocation(program,"photo"),0);
 
   return {
+    setLongitudeRange(range = [0,1]) { gl.uniform2f(longitudeRangeLocation, range[0], range[1]); },
     density: (width,height) => Math.min(window.devicePixelRatio || 1, 2, 3840 / width, Math.sqrt(6000000/(width*height))),
     load(image) {
       gl.activeTexture(gl.TEXTURE0);
@@ -166,7 +171,9 @@ function createPanoramaSoftware(context, options = {}) {
   let rays;
   let rayHalfWidth;
   let rayHalfHeight;
+  let longitudeRange = [0,1];
   return {
+    setLongitudeRange(range = [0,1]) { longitudeRange = range; },
     density: (width, height, moving) => moving
       ? Math.min(1, 900 / width, 520 / height)
       : Math.min(1, 1440 / width, 800 / height),
@@ -222,7 +229,8 @@ function createPanoramaSoftware(context, options = {}) {
         const y = rays[i + 1], z = rays[i + 2];
         const longitude = Math.atan2(rays[i], cp * z - sp * y);
         const latitude = Math.asin(Math.max(-1, Math.min(1, cp * y + sp * z)));
-        const u = yawOffset + longitude * longitudeScale;
+        const unit = (((yawOffset + longitude * longitudeScale + .5) / textureWidth) % 1 + 1) % 1;
+        const u = (longitudeRange[0] + unit*(longitudeRange[1]-longitudeRange[0]))*textureWidth-.5;
         const v = Math.max(0, Math.min(textureHeight - 1, textureHeight / 2 - latitude * latitudeScale - .5));
         const floorU = Math.floor(u);
         const left = ((floorU % textureWidth) + textureWidth) % textureWidth;
@@ -240,11 +248,10 @@ function createPanoramaSoftware(context, options = {}) {
           result[j + channel] = upper * (1 - yWeight) + lower * yWeight;
         }
         if (options.seamBlend > 0) {
-          const unit = ((u + .5) / textureWidth % 1 + 1) % 1;
           const edge = Math.min(unit, 1-unit);
           if (edge < options.seamBlend) {
             const t = edge/options.seamBlend, alpha = .5*(1-t*t*(3-2*t));
-            const mirror = (1-unit)*textureWidth-.5, ix = Math.floor(mirror), fx = mirror-ix;
+            const mirror = (longitudeRange[0]+(1-unit)*(longitudeRange[1]-longitudeRange[0]))*textureWidth-.5, ix = Math.floor(mirror), fx = mirror-ix;
             const l = ((ix%textureWidth)+textureWidth)%textureWidth, r=(l+1)%textureWidth;
             for(let channel=0;channel<3;channel++) {
               const upper=texture[(top*textureWidth+l)*4+channel]*(1-fx)+texture[(top*textureWidth+r)*4+channel]*fx;
@@ -379,7 +386,7 @@ window.createStreetPanorama = function createStreetPanorama(canvas, pins, src, o
     }
     if (!scheduled) scheduled = requestAnimationFrame(draw);
   }
-  function setScene(source, newPins, ready=onReady, tiles=[]) {
+  function setScene(source, newPins, ready=onReady, tiles=[], sceneOptions={}) {
     const request=++generation;
     currentReady=ready;
     loaded=false;
@@ -392,6 +399,7 @@ window.createStreetPanorama = function createStreetPanorama(canvas, pins, src, o
     window.preloadStreetPanorama(source).then(image=>{
       if(disposed || request!==generation)return;
       try {
+        renderer.setLongitudeRange?.(sceneOptions.longitudeRange || [0,1]);
         renderer.load(image);loaded=true;draw();ready(true);
         if(renderer.loadDetail)tiles.slice(0,5).forEach((spec,index)=>{
           const tile=new Image();detailImages.push(tile);
@@ -406,7 +414,7 @@ window.createStreetPanorama = function createStreetPanorama(canvas, pins, src, o
     },()=>{if(!disposed && request===generation)ready(false);});
   }
   canvas.addEventListener("webglcontextlost", () => { if (!disposed) {loaded=false;currentReady(false);} });
-  setScene(src,pins,onReady,details);
+  setScene(src,pins,onReady,details,options);
   return {
     update,
     setScene,

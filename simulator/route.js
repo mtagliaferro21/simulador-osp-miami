@@ -54,8 +54,8 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVi
     }
     try {
       const pins=[...camera.querySelectorAll('[data-photo-x]')];
-      if(renderer)renderer.setScene(node.src,pins,ready);
-      else renderer=window.createStreetPanorama(camera.querySelector('canvas'),pins,node.src,ready,[],{horizontalFov:90,seamBlend:.008});
+      if(renderer)renderer.setScene(node.src,pins,ready,node.details || [],{longitudeRange:node.longitudeRange});
+      else renderer=window.createStreetPanorama(camera.querySelector('canvas'),pins,node.src,ready,node.details || [],{horizontalFov:80,seamBlend:.008,longitudeRange:node.longitudeRange});
     }
     catch(error){console.warn('Panorama unavailable',error);ready(false);}
     if(!renderer)ready(false);

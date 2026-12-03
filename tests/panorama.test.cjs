@@ -67,3 +67,22 @@ assert.equal(Math.abs(raw[0]-raw[1]),255);
 assert.ok(Math.abs(smooth[0]-smooth[1])<30,'wrap transition stays continuous');
 assert.equal(smooth[2],raw[2],'pixels outside the seam retain source values');
 console.log('Passed: optional seam feather, untouched asset hemisphere.');
+
+// A calibrated longitude interval must sample the same source feature as an
+// uncalibrated camera, including on either side of the rear wrap.
+const gradient=new Uint8ClampedArray(1000*2*4);
+for(let y=0;y<2;y++)for(let x=0;x<1000;x++){
+ const at=(y*1000+x)*4;gradient[at]=x/999*255;gradient[at+3]=255;
+}
+const crop=sandbox.createPanoramaSoftware(context);
+crop.load({naturalWidth:1000,naturalHeight:2,data:gradient});
+for(const longitude of [.001,.25,.5,.75,.999]){
+ const range=[.026,.982],source=range[0]+longitude*(range[1]-range[0]);
+ crop.setLongitudeRange(range);
+ crop.draw(1,1,.2,.2,(longitude-.5)*2*Math.PI,0);const calibrated=output[0];
+ crop.setLongitudeRange();
+ crop.draw(1,1,.2,.2,(source-.5)*2*Math.PI,0);
+ assert.ok(Math.abs(calibrated-output[0])<=1,'calibrated view retains source feature longitude within one 8-bit rounding level');
+}
+crop.dispose();
+console.log('Passed: longitude calibration and default-range reset.');
