@@ -95,6 +95,7 @@ window.mountIllustratedRoute = function(host, utilities, escapeHtml, saved, onVi
     else if(action==='zoom-out')zoom(-.05);
     else if(action==='focus-splice')focusAsset('splice');
     else if(action==='focus-cover')focusAsset('cover');
+    else if(action==='focus-drain')focusAsset('drain');
   }
   host.addEventListener('click',event=>{
     const b=event.target.closest('button');if(!b || b.disabled)return;

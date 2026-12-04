@@ -289,7 +289,8 @@ window.OSP_ILLUSTRATED_ROUTE.forEach((node,index)=>{
   node.assets=node.assets.map(([id,x,y])=>[id,remap(x),y]);
   node.forward=[remap(node.forward[0]),node.forward[1]];
   node.back=[0,node.back[1]];
-  node.details=[{src:`./photos/hialeah/details/point-${index+1}-back.webp?v=20261203-review2`,yaw:180,pitch:0,angle:45}];
+  // Independently generated close-ups belong in the inspection camera, never on the sphere.
+  node.details=[];
 
 });
 

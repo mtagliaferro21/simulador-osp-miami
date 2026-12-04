@@ -23,5 +23,5 @@
       value.viewpoint===value.pose.index+1&&object(value.framings)&&
       typeof value.capturedAt==='string'&&Number.isFinite(Date.parse(value.capturedAt));
   }
-  root.OSPRouteProtocol=Object.freeze({name,version,accepts,pose,photo,commands:Object.freeze(['previous','next','reset','zoom-in','zoom-out','focus-splice','focus-cover'])});
+  root.OSPRouteProtocol=Object.freeze({name,version,accepts,pose,photo,commands:Object.freeze(['previous','next','reset','zoom-in','zoom-out','focus-splice','focus-cover','focus-drain'])});
 })(window);

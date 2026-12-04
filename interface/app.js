@@ -243,16 +243,21 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
     });
   }
 
+  let selectedPhotoAsset=null;
   function openUtility(id) {
-    const asset = utilities[id];
+    const asset = utilities[id];if(!asset)return;
+    selectedPhotoAsset=id;
+    const target=window.OSPAssessment.targets[id];
+    const detail=window.OSPInspectionDetails.get(id,routePose.index);
+    const atPoint=window.OSP_ILLUSTRATED_ROUTE[routePose.index].assets.some(a=>a[0]===id);
     utilityDialog.innerHTML = `<div class="md-utility-top">
       <span class="md-utility-badge" style="--utility-color:${asset.color}">${escapeHtml(asset.service)}</span>
       <button type="button" class="md-utility-close" data-close-utility aria-label="Cerrar ficha del activo" autofocus>×</button>
       </div><h2 id="md-utility-title">${escapeHtml(asset.title)}</h2>
-      ${asset.photo ? image("./photos/hialeah/"+asset.photo+".webp",asset.title+" en la recreación didáctica","Detalle ilustrativo · Hialeah") : ""}
+      ${detail ? image(detail.src,asset.title+" · Punto "+detail.viewpoint,"Detalle recreado · "+detail.assetKey) : !target&&asset.photo ? image("./photos/hialeah/"+asset.photo+".webp",asset.title+" en la recreación didáctica","Ejemplo ilustrativo · Hialeah") : ""}
       <dl><dt>Observación visual</dt><dd>${escapeHtml(asset.visible)}</dd>
       <dt>Evidencia por verificar</dt><dd>${escapeHtml(asset.evidence)}</dd></dl>
-      ${window.OSPAssessment.targets[id] ? `<button type="button" class="md-primary" data-detail-photo="${id}">Abrir cámara de detalle</button>` : ""}
+      ${detail&&atPoint ? `<p class="field-note">Punto ${detail.viewpoint} · ${escapeHtml(detail.assetKey)}</p><button type="button" class="md-secondary" data-context-photo="${id}">Tomar foto de contexto</button><button type="button" class="md-primary" data-detail-photo="${id}">Inspeccionar detalle</button>` : target ? `<p>Vista de detalle disponible en los puntos ${window.OSPInspectionDetails.points(id).join(', ')}.</p><button type="button" class="md-primary" data-locate-asset="${id}">Localizar en el recorrido</button>` : ""}
       ${asset.exercise === undefined ? "" : `<button type="button" class="md-primary" data-open="${asset.exercise}">Ir a la pregunta</button>`}`;
     utilityDialog.showModal();
   }
@@ -396,10 +401,14 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
     } else if ("open" in button.dataset) {
       if (utilityDialog.open) utilityDialog.close();
       openStop(Number(button.dataset.open));
+    } else if ("locateAsset" in button.dataset) {
+      utilityDialog.close();illustratedRoute?.command('focus-'+button.dataset.locateAsset);
+    } else if ("contextPhoto" in button.dataset) {
+      utilityDialog.close();album.capture(illustratedRoute,button.dataset.contextPhoto);
     } else if ("detailPhoto" in button.dataset) {
       utilityDialog.close();album.detail(button.dataset.detailPhoto,routePose.index);
     } else if ("takePhoto" in button.dataset) {
-      album.capture(illustratedRoute);
+      album.capture(illustratedRoute,selectedPhotoAsset);
     } else if ("openAlbum" in button.dataset) {
       album.open();
     } else if ("expandRoute" in button.dataset) {

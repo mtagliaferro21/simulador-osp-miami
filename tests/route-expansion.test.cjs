@@ -24,14 +24,12 @@ test('last two viewpoint poses are accepted and a sixth is rejected',()=>{
  for(const index of [3,4])assert.equal(p.pose({index,x:0,y:0,zoom:.8},5),true);
  assert.equal(p.pose({index:5,x:0,y:0,zoom:.8},5),false);
 });
-test('each rear seam has a native detail image and calibrated anchors stay within the scene',()=>{
+test('independent close-ups are not overlaid on spherical scenes',()=>{
  const nodes=route().OSP_ILLUSTRATED_ROUTE;
  for(const node of nodes){
   assert.ok(node.longitudeRange[0]>=0 && node.longitudeRange[1]<=1);
   assert.ok(node.longitudeRange[1]>node.longitudeRange[0]);
-  assert.equal(node.details.length,1);
-  const detail=node.details[0];assert.equal(detail.yaw,180);assert.equal(detail.pitch,0);
-  assert.ok(fs.statSync(path.join(root,detail.src.split('?')[0])).size>10000);
+  assert.equal(node.details.length,0);
   assert.equal(node.back[0],0);
  }
 });

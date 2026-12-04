@@ -25,7 +25,14 @@
     return {checks,passed:checks.every(c=>c.ok)};
   }
   function evaluate(photos,visited,questions,routeCount=5){
-    const slots=required.map(r=>({...r,passed:photos.some(p=>p.asset===r.id&&p.kind===r.kind&&assessPhoto(p).passed)}));
+    const valid=photos.filter(p=>assessPhoto(p).passed);
+    function paired(p){
+      return valid.some(other=>other.asset===p.asset&&other.kind!==p.kind&&
+        (p.captureVersion!==2&&other.captureVersion!==2 ||
+          p.captureVersion===2&&other.captureVersion===2&&!!p.assetKey&&p.assetKey===other.assetKey&&
+          p.viewpoint===other.viewpoint&&p.assetId.trim()===other.assetId.trim()));
+    }
+    const slots=required.map(r=>({...r,passed:valid.some(p=>p.asset===r.id&&p.kind===r.kind&&paired(p))}));
     const routeComplete=Number.isInteger(routeCount)&&routeCount>0&&Array.from({length:routeCount},(_,i)=>i).every(n=>visited.includes(n));
     const questionsComplete=questions.length>0&&questions.every(q=>q.correct);
     const score=Math.round(100*(slots.filter(s=>s.passed).length+questions.filter(q=>q.correct).length)/(slots.length+questions.length));

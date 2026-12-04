@@ -14,7 +14,7 @@ files += sorted((ROOT / "interface").glob("*.js")) + sorted((ROOT / "interface")
 files += sorted(p for p in (ROOT / "simulator").iterdir() if p.suffix in {".html", ".js", ".css"})
 files.append(ROOT / "datos/fiberlog.png")
 files += [ROOT / "photos/hialeah" / name for name in ["drain.webp", "handhole.webp", "tree.webp", "fiber.webp", "overview.webp", "route-1.webp", "route-2.webp", "route-3.webp", "route-4.webp", "route-5.webp"]]
-files += sorted((ROOT / "photos/hialeah/details").glob("*.webp"))
+files += sorted((ROOT / "photos/hialeah/inspection").glob("*.webp"))
 paths = [str(p.relative_to(ROOT)) for p in files]
 ns = "http://www.imsproject.org/xsd/imscp_rootv1p1p2"
 adl = "http://www.adlnet.org/xsd/adlcp_rootv1p2"
