@@ -1,0 +1,65 @@
+[
+  {
+    "id": "OH-01",
+    "name": "OH Utility Pole",
+    "category": "Power",
+    "x": 54.39422054097226,
+    "y": 33.20778670168791
+  },
+  {
+    "id": "OH-02",
+    "name": "OH Fiber Splice Closure",
+    "category": "Telco",
+    "x": 55.073024983942815,
+    "y": 32.45965941632254
+  },
+  {
+    "id": "OH-03",
+    "name": "OH Fiber Slack Loop",
+    "category": "Telco",
+    "x": 56.226707633151015,
+    "y": 30.91686204223803
+  },
+  {
+    "id": "UG-01",
+    "name": "Storm Drain Inlet",
+    "category": "Stormwater",
+    "x": 54.69701994737244,
+    "y": 59.7347909277959
+  },
+  {
+    "id": "UG-02",
+    "name": "Access Cover",
+    "category": "Unverified",
+    "x": 61.21237127030482,
+    "y": 61.79754523343128
+  },
+  {
+    "id": "WT-01",
+    "name": "Fire Hydrant",
+    "category": "Water",
+    "x": 29.750758046958993,
+    "y": 52.95580514309065
+  },
+  {
+    "id": "WT-02",
+    "name": "Water Meter Box",
+    "category": "Water",
+    "x": 33.67177854565177,
+    "y": 54.290811591302855
+  },
+  {
+    "id": "LT-01",
+    "name": "Streetlight Pole",
+    "category": "Power",
+    "x": 42.4873589811094,
+    "y": 43.74047780231383
+  },
+  {
+    "id": "UG-03",
+    "name": "Manhole Cover",
+    "category": "Unverified",
+    "x": 44.879180882521666,
+    "y": 58.45220715021469
+  }
+]

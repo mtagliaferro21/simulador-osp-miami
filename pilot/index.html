@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fiberlog · Piloto de continuidad 360°</title><link rel="stylesheet" href="pilot.css"></head>
+<body>
+<header><img src="../datos/fiberlog.png" alt="Fiberlog"><strong>OSP Visual Inspection</strong><span>Prueba independiente · 1 punto</span></header>
+<main><section class="heading"><h1>E 21st Street · Hialeah</h1><p>Recreación didáctica inspirada en 25.8415426, −80.2650244. Los activos son ficticios.</p></section>
+<div class="workspace"><section class="scene" aria-label="Visor panorámico"><canvas id="panorama" tabindex="0" aria-label="Panorama 360. Arrastra para girar; usa las flechas del teclado o la rueda para acercar."></canvas><div id="pins"></div><span class="badge">Piloto 360° · Escena renderizada</span><p id="loading" role="status">Cargando panorama…</p></section>
+<aside><section class="nav"><p class="eyebrow">RECORRIDO DE FIELDING</p><h2>Punto piloto</h2><p>Continuidad de calle y servicios UG / OH</p><button id="reset">Restablecer vista</button><div class="zoom"><span>Zoom</span><button id="minus" aria-label="Alejar">−</button><output id="zoom">100%</output><button id="plus" aria-label="Acercar">+</button></div></section>
+<section class="controls"><div class="pair"><button id="capture" class="primary" disabled>Tomar foto</button><button id="album">Álbum <span id="count">(0)</span></button></div><button id="fullscreen">Ampliar visor</button><label class="check"><input id="markers" type="checkbox" checked> Mostrar activos</label><h3>Activos del piloto</h3><div id="assets"></div><section id="asset-info" hidden aria-live="polite"></section><p class="help">Arrastra para mirar alrededor. Rueda del mouse o + / − para zoom. Las fotos se conservan en esta pestaña hasta cerrarla.</p><p class="help">Esta prueba no registra calificaciones ni modifica tu avance en el curso.</p></section></aside></div>
+<p class="foot">Una escena continua, sin unir capturas de Google. El zoom tiene un límite para evitar ampliaciones excesivas.</p></main>
+<dialog id="gallery"><div class="dialog-head"><h2>Álbum del piloto</h2><button id="close">Cerrar</button></div><p>Capturas de la recreación. No son evidencia de las instalaciones reales de Hialeah.</p><div id="photos"></div></dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+<script src="../simulator/panorama.js"></script><script src="pilot.js"></script></body></html>
