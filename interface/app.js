@@ -193,11 +193,9 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
   function realStreetView() {
     return `${routeTitle(true)}<div class="field-workspace">
       <div class="field-stage"><div class="md-real-viewer"><iframe title="Street View real de E 21st Street, Hialeah" src="${escapeHtml(window.OSP_REAL_STOPS[realStopIndex].embedUrl)}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="real-camera-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="real-camera-flash" aria-hidden="true"></div></div>
-      <p class="field-hint">Arrastra para mirar en 360° y usa + / − para zoom. Los registros pertenecen a la parada seleccionada en el panel derecho.</p></div>
+      <p class="field-hint">Arrastra para mirar en 360° y usa + / − para zoom. Desplázate con las flechas de la calle y registra los hallazgos que observes.</p></div>
       <aside class="field-sidebar" aria-label="Controles de la referencia real">
-        <div class="field-sidebar-head"><h2>Referencia de ubicación real</h2><p data-real-stop-label role="status">Parada ${window.OSP_REAL_STOPS[realStopIndex].id} · ${realStopIndex+1} de 5</p>
-          <label class="real-stop-select">Parada del registro<select data-real-stop-select aria-label="Parada del registro">${window.OSP_REAL_STOPS.map((s,i)=>`<option value="${i}" ${i===realStopIndex?'selected':''}>Parada ${s.id} · ${s.title}</option>`).join('')}</select></label>
-          <div class="field-actions"><button class="md-secondary" data-real-step="-1" ${realStopIndex===0?'disabled':''}>Anterior</button><button class="md-secondary" data-real-step="1" ${realStopIndex===4?'disabled':''}>Siguiente</button></div></div>
+        <div class="field-sidebar-head"><h2>Referencia de ubicación real</h2><p>E 21st Street · Hialeah</p></div>
         <div class="field-sidebar-body">
           <div class="field-actions field-camera-actions"><button type="button" class="md-primary" data-real-take-photo>Tomar foto</button><button type="button" class="md-secondary" data-open-real-album>Álbum de fotografías</button></div>
           ${routeModes("realStreet")}
@@ -214,14 +212,9 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
     if(!Number.isInteger(index)||index<0||index>=window.OSP_REAL_STOPS.length)return;
     realStopIndex=index;const stop=window.OSP_REAL_STOPS[index],content=root.querySelector('#md-real-content');
     content.querySelector('.md-real-viewer iframe').src=stop.embedUrl;
-    content.querySelector('[data-real-stop-label]').textContent=`Parada ${stop.id} · ${index+1} de 5`;
-    content.querySelector('[data-real-stop-select]').value=String(index);
-    content.querySelector('[data-real-step="-1"]').disabled=index===0;
-    content.querySelector('[data-real-step="1"]').disabled=index===4;
     content.querySelector('[data-real-date]').textContent=`Vista preconfigurada · ${stop.date}.`;
     content.querySelector('[data-real-map-link]').href=stop.embedUrl;
   }
-  root.addEventListener('change',ev=>{if(ev.target.matches('[data-real-stop-select]'))setRealStop(Number(ev.target.value));});
   function overview() {
     const links = window.OSP_ROUTE_ASSET_IDS.map((id,i)=>`<button class="md-utility-link" style="--utility-color:${utilities[id].color}" type="button" data-utility="${id}"><span class="field-asset-number">${i+1}</span>${escapeHtml(utilities[id].title)}</button>`).join("");
     return `${routeTitle()}<div class="field-workspace">
@@ -424,13 +417,10 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
     } else if ("detailPhoto" in button.dataset) {
       utilityDialog.close();album.detail(button.dataset.detailPhoto,routePose.index);
     } else if ("realTakePhoto" in button.dataset) {
-      const stopId=window.OSP_REAL_STOPS[realStopIndex].id;
       button.disabled=true;
       window.OSPRealCamera.flash(root.querySelector('.md-real-viewer')).then(()=>{
-        if(state.view==="realStreet")album.recordReal(stopId);
+        if(state.view==="realStreet")album.recordReal();
       }).finally(()=>button.disabled=false);
-    } else if ("realStep" in button.dataset) {
-      setRealStop(realStopIndex+Number(button.dataset.realStep));
     } else if ("openRealAlbum" in button.dataset) {
       album.openReferences();
     } else if ("takePhoto" in button.dataset) {

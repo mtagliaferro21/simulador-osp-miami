@@ -248,5 +248,3 @@ body { margin: 0; }
 
 #md-real-content .field-camera-actions{margin-bottom:10px}
 .pa-reference-observation{white-space:pre-wrap;overflow-wrap:anywhere}
-.real-stop-select{display:block;text-align:left;font-size:14px;margin:12px 0 8px}
-.real-stop-select select{display:block;width:100%;margin-top:5px;padding:9px 10px;border:1px solid #b2c7d9;border-radius:7px;background:white;color:#0b2545;font:inherit}

@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 // A cross-origin Maps embed cannot expose its current position to this app.
-// Configured stops are selected explicitly. Legacy shared references remain readable.
+// New findings default to an unlocated corridor reference; legacy stop references remain readable.
 function safeUrl(value){
  try{const u=new URL(String(value).trim());
   if(u.protocol!=='https:'||u.username||u.password||u.port)return null;
@@ -25,9 +25,9 @@ async function flash(viewer){
 function normalizeRecord(value){
  if(!value||typeof value!=='object')return null;
  const stop=(root.OSP_REAL_STOPS||[]).find(s=>s.id===value.stopId);
- if(!stop||!Object.hasOwn(root.OSP_REAL_ASSETS||{},value.asset))return null;
+ if((!stop&&value.stopId!=='general')||!Object.hasOwn(root.OSP_REAL_ASSETS||{},value.asset))return null;
  const str=(key,n)=>typeof value[key]==='string'?value[key].trim().slice(0,n):'';
- const item={id:str('id',80),stopId:stop.id,asset:value.asset,title:str('title',100),observation:str('observation',1200),verification:str('verification',1200),createdAt:str('createdAt',40),sourceKind:'configured-street-view-record',captureType:'simulated',coordinates:[...stop.coordinates],embedUrl:stop.embedUrl};
+ const item={id:str('id',80),stopId:stop?.id||'general',locationDescription:str('locationDescription',300),asset:value.asset,title:str('title',100),observation:str('observation',1200),verification:str('verification',1200),createdAt:str('createdAt',40),sourceKind:stop?'configured-street-view-record':'unlocated-street-view-record',captureType:'simulated',coordinates:stop?[...stop.coordinates]:null,embedUrl:(stop||root.OSP_REAL_STOPS[0]).embedUrl};
  if(!item.id||!item.title||item.observation.length<10||!item.createdAt)return null;
  return item;
 }

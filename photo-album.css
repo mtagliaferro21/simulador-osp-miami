@@ -4,10 +4,10 @@
 .pa-detail{margin-inline:auto;object-fit:contain}.pa-dialog button:focus-visible,.pa-detail:focus-visible{outline:3px solid #1682b0;outline-offset:3px}
 
 .pa-visual-album{width:min(1280px,97vw)}
-.pa-stop-grid{display:grid;grid-template-columns:repeat(5,minmax(210px,1fr));gap:12px;overflow-x:auto;padding-bottom:10px}
-.pa-stop-card{min-width:210px;border:1px solid #d0deea;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 4px 12px #0b25450a;align-self:start}
+.pa-stop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px;overflow-x:auto;padding-bottom:10px}
+.pa-stop-card{min-width:0;border:1px solid #d0deea;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 4px 12px #0b25450a;align-self:start}
 .pa-stop-card iframe{display:block;width:100%;height:210px;border:0;background:#e1ebf2}
 .pa-stop-body{padding:12px}.pa-stop-body h4{font-size:17px;margin:0 0 6px}.pa-stop-body h4 span{display:block;font-size:14px;color:#496479;font-weight:400}.pa-stop-body p{margin:6px 0}.pa-stop-body>button{width:100%;margin:8px 0}.pa-stop-body summary{cursor:pointer;font-weight:600;padding:8px 0}.pa-stop-record{border-top:1px solid #d0deea;padding-top:10px;margin-top:10px;overflow-wrap:anywhere;font-size:14px}.pa-stop-record .pa-actions{justify-content:flex-start}.pa-stop-record button{font-size:14px;padding:6px 9px}
 .pa-field-stats{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}.pa-field-stats>span{flex:1;min-width:180px;padding:12px;background:white;border:1px solid #d0deea;border-radius:10px}.pa-field-stats b{font-size:23px;margin-right:6px}
 .pa-real-preview iframe{width:100%;height:320px;min-width:200px;border:0;border-radius:10px;background:#dbe8ee}
-@media(max-width:600px){.pa-stop-grid{grid-template-columns:repeat(5,250px)}.pa-field-stats{gap:6px}.pa-field-stats>span{min-width:140px;padding:8px}.pa-real-preview iframe{height:240px}}
+@media(max-width:600px){.pa-field-stats{gap:6px}.pa-field-stats>span{min-width:140px;padding:8px}.pa-real-preview iframe{height:240px}}
