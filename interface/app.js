@@ -191,11 +191,12 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
   }
   function realStreetView() {
     return `${routeTitle(true)}<div class="field-workspace">
-      <div class="field-stage"><div class="md-real-viewer"><iframe title="Street View real de E 21st Street, Hialeah" src="${escapeHtml(site.embedUrl)}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <div class="field-stage"><div class="md-real-viewer"><iframe title="Street View real de E 21st Street, Hialeah" src="${escapeHtml(site.embedUrl)}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="real-camera-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="real-camera-flash" aria-hidden="true"></div></div>
       <p class="field-hint">Arrastra para mirar en 360°. Utiliza las flechas de la calle para desplazarte y los controles + / − para zoom.</p></div>
       <aside class="field-sidebar" aria-label="Controles de la referencia real">
         <div class="field-sidebar-head"><h2>Referencia de ubicación real</h2><p>E 21st Street · Hialeah</p></div>
         <div class="field-sidebar-body">
+          <div class="field-actions field-camera-actions"><button type="button" class="md-primary" data-real-take-photo>Tomar foto</button><button type="button" class="md-secondary" data-open-real-album>Álbum de fotografías</button></div>
           ${routeModes("realStreet")}
           <div class="field-actions"><button class="md-secondary" type="button" data-site-start>Volver al inicio</button>
           <a class="md-secondary" href="${escapeHtml(site.streetViewUrl)}" target="_blank" rel="noopener noreferrer">Abrir en Google Maps</a></div>
@@ -407,6 +408,13 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
       utilityDialog.close();album.capture(illustratedRoute,button.dataset.contextPhoto);
     } else if ("detailPhoto" in button.dataset) {
       utilityDialog.close();album.detail(button.dataset.detailPhoto,routePose.index);
+    } else if ("realTakePhoto" in button.dataset) {
+      button.disabled=true;
+      window.OSPRealCamera.flash(root.querySelector('.md-real-viewer')).then(()=>{
+        if(state.view==="realStreet")album.reference();
+      }).finally(()=>button.disabled=false);
+    } else if ("openRealAlbum" in button.dataset) {
+      album.openReferences();
     } else if ("takePhoto" in button.dataset) {
       album.capture(illustratedRoute,selectedPhotoAsset);
     } else if ("openAlbum" in button.dataset) {

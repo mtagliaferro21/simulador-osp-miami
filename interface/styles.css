@@ -129,6 +129,16 @@ body { margin: 0; }
 .md-content .md-site-title p{font-size:.8rem;margin:3px 0 0;color:#315169}
 .md-real-viewer{flex:1;min-height:260px;position:relative;border:1px solid #c8d9e6;border-radius:14px;overflow:hidden;background:#dbe8ee}
 .md-real-viewer iframe{display:block;position:absolute;inset:0;width:100%;height:100%;border:0}
+.real-camera-frame{position:absolute;top:50%;left:50%;width:44%;height:auto;aspect-ratio:4/3;max-height:65%;transform:translate(-50%,-50%);pointer-events:none;z-index:1;filter:drop-shadow(0 1px 2px #0009)}
+.real-camera-frame i{position:absolute;width:28px;height:28px;border:solid #fff;border-width:0;border-radius:3px}
+.real-camera-frame i:nth-child(1){top:0;left:0;border-top-width:3px;border-left-width:3px}
+.real-camera-frame i:nth-child(2){top:0;right:0;border-top-width:3px;border-right-width:3px}
+.real-camera-frame i:nth-child(3){bottom:0;left:0;border-bottom-width:3px;border-left-width:3px}
+.real-camera-frame i:nth-child(4){bottom:0;right:0;border-bottom-width:3px;border-right-width:3px}
+.real-camera-flash{position:absolute;inset:0;pointer-events:none;z-index:2;background:#fff;opacity:0}
+.real-camera-flash.is-active{animation:real-camera-shutter .38s ease-out both}
+@keyframes real-camera-shutter{0%{opacity:0}20%{opacity:.55}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.real-camera-flash.is-active{animation:none}.md-real-viewer:has(.real-camera-flash.is-active) .real-camera-frame{outline:2px solid #fff;outline-offset:5px}}
 .md-site-tools{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;align-items:center}
 .md-site-tools button,.md-site-tools a{font-size:.82rem;padding:7px 10px;min-height:38px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .md-content .md-site-note{font-size:.75rem;text-align:center;color:#315169;margin:0}
@@ -235,3 +245,6 @@ body { margin: 0; }
  .field-sidebar{width:100%;overflow:visible}.field-sidebar-body{max-height:none;flex:none}.field-sidebar-footer .md-route-modes{grid-template-columns:1fr 1fr}
  .field-title p{font-size:.8rem}.md-tracking{font-size:.75rem}
 }
+
+#md-real-content .field-camera-actions{margin-bottom:10px}
+.pa-reference-observation{white-space:pre-wrap;overflow-wrap:anywhere}
