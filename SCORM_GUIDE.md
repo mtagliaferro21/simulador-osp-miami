@@ -122,3 +122,11 @@ El visor reutiliza un contexto gráfico y las imágenes decodificadas, precarga 
 **Límite del material:** estos fondos siguen siendo recreaciones generadas, no fotografías ni un levantamiento verificado del tramo real. La corrección del cierre no certifica continuidad geométrica métrica entre posiciones ni añade detalle óptico al zoom. La referencia de Google Street View permanece sin cambios.
 
 **Ampliación del recorrido (30-11-2026):** cinco puntos dentro del mismo tramo de referencia; se intercalan dos panoramas didácticos con Pad-Mounted Transformer, Telco Pedestal y Telco Handhole. Las coordenadas orientan el ejercicio y no certifican la ubicación real de esos activos. Se conservan las cuatro preguntas y seis fotografías requeridas; la aprobación requiere visitar los cinco puntos. Las visitas anteriores 1/2/3 se migran a 1/3/5 sin borrar fotografías ni resultados ya emitidos. La interfaz mantiene sus controles a la derecha.
+
+## Registro visual por parada (Street View)
+
+La referencia real tiene cinco paradas preconfiguradas a partir de los enlaces del autor (puntos de origen 1, 2, 3, 6 y 7). El alumno selecciona la parada con Anterior / Siguiente o el selector, pulsa Tomar foto y registra el activo observado y sus notas. No se le solicita ningún enlace ni una clave de API.
+
+El álbum muestra cinco tarjetas con vistas de Google integradas en vivo y contadores de registros. Estas vistas requieren internet; no son imágenes descargadas ni conservan el encuadre, giro o zoom del momento del clic. La navegación libre dentro del visor de Google no cambia la parada seleccionada en el panel. Las coordenadas exportadas son referencias de la parada, no un levantamiento del activo.
+
+Los registros se guardan en el álbum local del alumno y pueden exportarse como HTML con vistas integradas y metadatos JSON. Se conservan las fotos y referencias anteriores. Los nuevos registros no otorgan aprobación fotográfica ni modifican la evaluación existente. No se suben automáticamente las observaciones o las imágenes a TalentLMS.

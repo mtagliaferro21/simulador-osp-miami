@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 // A cross-origin Maps embed cannot expose its current position to this app.
-// Save the learner's shared URL, never a screenshot or the initial URL by default.
+// Configured stops are selected explicitly. Legacy shared references remain readable.
 function safeUrl(value){
  try{const u=new URL(String(value).trim());
   if(u.protocol!=='https:'||u.username||u.password||u.port)return null;
@@ -22,5 +22,15 @@ async function flash(viewer){
  layer.classList.remove('is-active');void layer.offsetWidth;layer.classList.add('is-active');
  await new Promise(resolve=>setTimeout(resolve,400));layer.classList.remove('is-active');
 }
-root.OSPRealCamera={safeUrl,normalize,flash};
+function normalizeRecord(value){
+ if(!value||typeof value!=='object')return null;
+ const stop=(root.OSP_REAL_STOPS||[]).find(s=>s.id===value.stopId);
+ if(!stop||!Object.hasOwn(root.OSP_REAL_ASSETS||{},value.asset))return null;
+ const str=(key,n)=>typeof value[key]==='string'?value[key].trim().slice(0,n):'';
+ const item={id:str('id',80),stopId:stop.id,asset:value.asset,title:str('title',100),observation:str('observation',1200),verification:str('verification',1200),createdAt:str('createdAt',40),sourceKind:'configured-street-view-record',captureType:'simulated',coordinates:[...stop.coordinates],embedUrl:stop.embedUrl};
+ if(!item.id||!item.title||item.observation.length<10||!item.createdAt)return null;
+ return item;
+}
+function recordsFor(records,stopId){return records.filter(r=>r.stopId===stopId);}
+root.OSPRealCamera={safeUrl,normalize,normalizeRecord,recordsFor,flash};
 })(typeof window==='undefined'?globalThis:window);

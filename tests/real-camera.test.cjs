@@ -15,3 +15,16 @@ test('normalization bounds reference metadata and preserves its creation date',(
  const r=C.normalize({url:'https://maps.google.com/',id:'x'.repeat(200),title:'y'.repeat(200),observation:'z'.repeat(2000),createdAt:'2026-12-07T12:00:00Z'});
  assert.equal(r.id.length,80);assert.equal(r.title.length,100);assert.equal(r.observation.length,1200);assert.equal(r.createdAt,'2026-12-07T12:00:00Z');
 });
+require('../interface/real-stops.js');
+test('five configured reference stops match the five existing route positions',()=>{
+ const vm=require('node:vm'),fs=require('node:fs');const ctx={window:{}};vm.runInNewContext(fs.readFileSync(require.resolve('../simulator/route-data.js'),'utf8'),ctx);
+ const stops=globalThis.OSP_REAL_STOPS,route=ctx.window.OSP_ILLUSTRATED_ROUTE;
+ assert.equal(stops.length,5);assert.equal(new Set(stops.map(s=>s.embedUrl.match(/!1m7!1s([^!]+)/)[1])).size,5);
+ stops.forEach((s,i)=>{assert.equal(s.sourcePoint,route[i].sourceReferencePoint);s.coordinates.forEach((n,j)=>assert.ok(Math.abs(n-route[i].locationReference[j])<1e-10));const u=new URL(s.embedUrl);assert.equal(u.origin,'https://www.google.com');assert.equal(u.pathname,'/maps/embed');});
+});
+test('simulated records use the selected configured stop, never supplied image data or poses',()=>{
+ const raw={id:'a1',stopId:'C',asset:'pole',title:'OH-01',observation:'Wood pole visible beside the sidewalk.',createdAt:'2026-12-07T12:00:00Z',embedUrl:'https://evil.test',coordinates:[0,0],heading:99,dataUrl:'data:image/png;base64,test',passed:true};
+ const r=C.normalizeRecord(raw);assert.equal(r.stopId,'C');assert.deepEqual(r.coordinates,globalThis.OSP_REAL_STOPS[2].coordinates);assert.equal(r.embedUrl,globalThis.OSP_REAL_STOPS[2].embedUrl);assert.equal(r.captureType,'simulated');assert.equal(r.dataUrl,undefined);assert.equal(r.heading,undefined);assert.equal(r.passed,undefined);
+ for(const extra of [{stopId:'Z'},{asset:'invented'},{asset:'__proto__'},{observation:' '},{title:' '},{id:''}])assert.equal(C.normalizeRecord({...raw,...extra}),null);
+ const other=C.normalizeRecord({...raw,id:'b1',stopId:'A'});assert.deepEqual(C.recordsFor([r,other],'C'),[r]);
+});

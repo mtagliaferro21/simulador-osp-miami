@@ -155,7 +155,8 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
     backTo: "overview",
   };
   const root = document.querySelector("#recorrido");
-  const album = window.createOSPPhotoAlbum({tracker, site, route:window.OSP_ILLUSTRATED_ROUTE, questions:stops});
+  let realStopIndex=0;
+  const album = window.createOSPPhotoAlbum({tracker, site, route:window.OSP_ILLUSTRATED_ROUTE, questions:stops, onRealStop:id=>{navigate("realStreet");setRealStop(window.OSP_REAL_STOPS.findIndex(s=>s.id===id));}});
   const utilityDialog = root.querySelector(".md-utility-dialog");
   let transitionTimer;
   let illustratedRoute;
@@ -191,22 +192,36 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
   }
   function realStreetView() {
     return `${routeTitle(true)}<div class="field-workspace">
-      <div class="field-stage"><div class="md-real-viewer"><iframe title="Street View real de E 21st Street, Hialeah" src="${escapeHtml(site.embedUrl)}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="real-camera-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="real-camera-flash" aria-hidden="true"></div></div>
-      <p class="field-hint">Arrastra para mirar en 360°. Utiliza las flechas de la calle para desplazarte y los controles + / − para zoom.</p></div>
+      <div class="field-stage"><div class="md-real-viewer"><iframe title="Street View real de E 21st Street, Hialeah" src="${escapeHtml(window.OSP_REAL_STOPS[realStopIndex].embedUrl)}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="real-camera-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="real-camera-flash" aria-hidden="true"></div></div>
+      <p class="field-hint">Arrastra para mirar en 360° y usa + / − para zoom. Los registros pertenecen a la parada seleccionada en el panel derecho.</p></div>
       <aside class="field-sidebar" aria-label="Controles de la referencia real">
-        <div class="field-sidebar-head"><h2>Referencia de ubicación real</h2><p>E 21st Street · Hialeah</p></div>
+        <div class="field-sidebar-head"><h2>Referencia de ubicación real</h2><p data-real-stop-label role="status">Parada ${window.OSP_REAL_STOPS[realStopIndex].id} · ${realStopIndex+1} de 5</p>
+          <label class="real-stop-select">Parada del registro<select data-real-stop-select aria-label="Parada del registro">${window.OSP_REAL_STOPS.map((s,i)=>`<option value="${i}" ${i===realStopIndex?'selected':''}>Parada ${s.id} · ${s.title}</option>`).join('')}</select></label>
+          <div class="field-actions"><button class="md-secondary" data-real-step="-1" ${realStopIndex===0?'disabled':''}>Anterior</button><button class="md-secondary" data-real-step="1" ${realStopIndex===4?'disabled':''}>Siguiente</button></div></div>
         <div class="field-sidebar-body">
           <div class="field-actions field-camera-actions"><button type="button" class="md-primary" data-real-take-photo>Tomar foto</button><button type="button" class="md-secondary" data-open-real-album>Álbum de fotografías</button></div>
           ${routeModes("realStreet")}
           <div class="field-actions"><button class="md-secondary" type="button" data-site-start>Volver al inicio</button>
-          <a class="md-secondary" href="${escapeHtml(site.streetViewUrl)}" target="_blank" rel="noopener noreferrer">Abrir en Google Maps</a></div>
+          <a class="md-secondary" data-real-map-link href="${escapeHtml(window.OSP_REAL_STOPS[realStopIndex].embedUrl)}" target="_blank" rel="noopener noreferrer">Abrir en Google Maps</a></div>
           <h3>Preguntas de inspección</h3><div class="field-task-list">${taskButtons()}</div>
-          <p class="field-note">Panorama de inicio: ${escapeHtml(site.panoramaLabel)} · ${escapeHtml(site.captureDate)}. Aproximadamente a 13 m del punto seleccionado.</p>
+          <p class="field-note" data-real-date>Vista preconfigurada · ${escapeHtml(window.OSP_REAL_STOPS[realStopIndex].date)}.</p>
           <p class="field-note">Las imágenes de Google requieren internet; la nitidez depende de la captura, el zoom y la carga. Los controles propios de Google permanecen dentro de su visor.</p>
           <p class="field-note">El recorrido de Fielding utiliza una recreación didáctica. Sus activos no son un inventario verificado de esta calle.</p>
         </div><div class="field-sidebar-footer">${summaryButton()}</div>
       </aside></div>`;
   }
+  function setRealStop(index){
+    if(!Number.isInteger(index)||index<0||index>=window.OSP_REAL_STOPS.length)return;
+    realStopIndex=index;const stop=window.OSP_REAL_STOPS[index],content=root.querySelector('#md-real-content');
+    content.querySelector('.md-real-viewer iframe').src=stop.embedUrl;
+    content.querySelector('[data-real-stop-label]').textContent=`Parada ${stop.id} · ${index+1} de 5`;
+    content.querySelector('[data-real-stop-select]').value=String(index);
+    content.querySelector('[data-real-step="-1"]').disabled=index===0;
+    content.querySelector('[data-real-step="1"]').disabled=index===4;
+    content.querySelector('[data-real-date]').textContent=`Vista preconfigurada · ${stop.date}.`;
+    content.querySelector('[data-real-map-link]').href=stop.embedUrl;
+  }
+  root.addEventListener('change',ev=>{if(ev.target.matches('[data-real-stop-select]'))setRealStop(Number(ev.target.value));});
   function overview() {
     const links = window.OSP_ROUTE_ASSET_IDS.map((id,i)=>`<button class="md-utility-link" style="--utility-color:${utilities[id].color}" type="button" data-utility="${id}"><span class="field-asset-number">${i+1}</span>${escapeHtml(utilities[id].title)}</button>`).join("");
     return `${routeTitle()}<div class="field-workspace">
@@ -409,10 +424,13 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
     } else if ("detailPhoto" in button.dataset) {
       utilityDialog.close();album.detail(button.dataset.detailPhoto,routePose.index);
     } else if ("realTakePhoto" in button.dataset) {
+      const stopId=window.OSP_REAL_STOPS[realStopIndex].id;
       button.disabled=true;
       window.OSPRealCamera.flash(root.querySelector('.md-real-viewer')).then(()=>{
-        if(state.view==="realStreet")album.reference();
+        if(state.view==="realStreet")album.recordReal(stopId);
       }).finally(()=>button.disabled=false);
+    } else if ("realStep" in button.dataset) {
+      setRealStop(realStopIndex+Number(button.dataset.realStep));
     } else if ("openRealAlbum" in button.dataset) {
       album.openReferences();
     } else if ("takePhoto" in button.dataset) {
@@ -431,7 +449,7 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
     } else if ("view" in button.dataset) {
       navigate(button.dataset.view);
     } else if ("siteStart" in button.dataset) {
-      root.querySelector(".md-real-viewer iframe").src = site.embedUrl;
+      setRealStop(0);
     } else if ("tryAgain" in button.dataset) {
       const t = tracker.snapshot();
       if (t.blocked || t.readonly || t.pending || t.error || t.finished || t.assessment?.passed) return;
