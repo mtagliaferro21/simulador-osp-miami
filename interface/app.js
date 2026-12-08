@@ -197,7 +197,7 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
       <aside class="field-sidebar" aria-label="Controles de la referencia real">
         <div class="field-sidebar-head"><h2>Referencia de ubicación real</h2><p>E 21st Street · Hialeah</p></div>
         <div class="field-sidebar-body">
-          <div class="field-actions field-camera-actions"><button type="button" class="md-primary" data-real-take-photo>Tomar foto</button><button type="button" class="md-secondary" data-open-real-album>Álbum de fotografías</button></div>
+          <div class="field-actions field-camera-actions"><button type="button" class="md-primary" data-real-take-photo>Registrar hallazgo</button><button type="button" class="md-secondary" data-open-real-album>Álbum de hallazgos</button></div>
           ${routeModes("realStreet")}
           <div class="field-actions"><button class="md-secondary" type="button" data-site-start>Volver al inicio</button>
           <a class="md-secondary" data-real-map-link href="${escapeHtml(window.OSP_REAL_STOPS[realStopIndex].embedUrl)}" target="_blank" rel="noopener noreferrer">Abrir en Google Maps</a></div>
@@ -419,7 +419,7 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
     } else if ("realTakePhoto" in button.dataset) {
       button.disabled=true;
       window.OSPRealCamera.flash(root.querySelector('.md-real-viewer')).then(()=>{
-        if(state.view==="realStreet")album.recordReal();
+        if(state.view==="realStreet")album.recordReal('general',undefined,{liveReference:true});
       }).finally(()=>button.disabled=false);
     } else if ("openRealAlbum" in button.dataset) {
       album.openReferences();

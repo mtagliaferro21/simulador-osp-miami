@@ -31,5 +31,5 @@ test('simulated records use the selected configured stop, never supplied image d
 
 test('unlocated findings do not inherit the last visited stop or invented coordinates',()=>{
  const r=C.normalizeRecord({id:'free',stopId:'general',asset:'pole',title:'OH-99',observation:'Poste visible frente a la vivienda.',createdAt:'2026-12-07',coordinates:[1,2],locationDescription:'  Acera norte  '});
- assert.equal(r.coordinates,null);assert.equal(r.sourceKind,'unlocated-street-view-record');assert.equal(r.locationDescription,'Acera norte');assert.equal(r.stopId,'general');assert.equal(r.embedUrl,globalThis.OSP_REAL_STOPS[0].embedUrl);
+ assert.equal(r.coordinates,null);assert.equal(r.sourceKind,'unlocated-street-view-record');assert.equal(r.locationDescription,'Acera norte');assert.equal(r.stopId,'general');assert.equal(r.embedUrl,null);
 });

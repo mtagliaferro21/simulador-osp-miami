@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),vm=require(
 function harness(initial,locked=false){
  let saved=structuredClone(initial),lastForm,lastDialog,selectedStop,sequence=0,exports;
  const makeForm=()=>({values:{},handlers:{},submit:{disabled:false},addEventListener(n,f){this.handlers[n]=f},querySelector(){return this.submit}});
- const document={body:{append(){}},createElement(tag){if(tag==='a')return {click(){}};assert.equal(tag,'dialog');const d={innerHTML:'',open:false,handlers:{},classList:{add(){},remove(){}},setAttribute(){},addEventListener(n,f){this.handlers[n]=f},querySelector(s){if(s==='form')return lastForm=makeForm();return {textContent:''}},showModal(){this.open=true},close(){this.open=false}};lastDialog=d;return d;}};
+ const document={body:{append(){}},createElement(tag){if(tag==='a')return {click(){}};assert.equal(tag,'dialog');const d={innerHTML:'',open:false,handlers:{},classList:{values:new Set(),add(...names){names.forEach(n=>this.values.add(n))},remove(...names){names.forEach(n=>this.values.delete(n))},contains(n){return this.values.has(n)}},setAttribute(){},addEventListener(n,f){this.handlers[n]=f},querySelector(s){if(s==='form')return lastForm=makeForm();return {textContent:''}},showModal(){this.open=true},close(){this.open=false}};lastDialog=d;return d;}};
  const db={transaction(){const tx={objectStore(){return {get(){const req={};queueMicrotask(()=>{req.result=saved;req.onsuccess()});return req},put(data){saved=structuredClone(data);queueMicrotask(()=>tx.oncomplete())}}}};return tx;}};
  class TestURL extends URL{static createObjectURL(){return 'blob:test'}static revokeObjectURL(){}}
  const ctx={document,URL:TestURL,crypto:{randomUUID:()=> `record-test-${++sequence}`},setTimeout,FormData:class{constructor(f){return new Map(Object.entries(f.values))}},indexedDB:{open(){const req={};queueMicrotask(()=>{req.result=db;req.onsuccess()});return req}}};ctx.window=ctx;vm.createContext(ctx);
@@ -20,7 +20,7 @@ test('visual records persist under the selected stop without changing photos, vi
  h.form().values={asset:'pole',title:'OH-02',observation:'Poste de madera junto a la acera.',verification:'Owner por verificar.'};
  await h.form().handlers.submit({preventDefault(){}});
  const data=h.data();assert.equal(data.fieldRecords.length,1);assert.equal(data.fieldRecords[0].stopId,'B');assert.equal(data.photos.length,0);assert.deepEqual(data.visited,[0,1]);assert.equal(data.references[0].id,'legacy');
- assert.equal((h.dialog().innerHTML.match(/<iframe /g)||[]).length,1);assert.ok(h.dialog().innerHTML.includes('OH-02'));assert.ok(!h.dialog().innerHTML.includes('1 / 5'));
+ assert.equal((h.dialog().innerHTML.match(/<iframe /g)||[]).length,0);assert.ok(h.dialog().innerHTML.includes('OH-02'));assert.ok(!h.dialog().innerHTML.includes('1 / 5'));
  const restored=harness(data);await restored.album.ready;await restored.album.openReferences();assert.ok(restored.dialog().innerHTML.includes('OH-02'));
  await restored.dialog().handlers.click({target:{closest:()=>({dataset:{visitRealStop:'B'},hasAttribute:()=>false})}});assert.equal(restored.selected(),'B');assert.equal(restored.dialog().open,false);
 });
@@ -37,10 +37,28 @@ test('more than fifty independent findings persist with bounded visible pages an
  }
  assert.equal(h.data().fieldRecords.length,55);assert.equal(new Set(h.data().fieldRecords.map(r=>r.id)).size,55);
  for(const r of h.data().fieldRecords){assert.equal(r.stopId,'general');assert.equal(r.coordinates,null);assert.equal(r.locationDescription,'Acera norte');}
- assert.equal((h.dialog().innerHTML.match(/<iframe /g)||[]).length,7);assert.ok(h.dialog().innerHTML.includes('Página 5 de 5'));
+ assert.equal((h.dialog().innerHTML.match(/<article /g)||[]).length,7);assert.ok(h.dialog().innerHTML.includes('Página 5 de 5'));
  await h.dialog().handlers.click({target:{closest:()=>({dataset:{recordPage:'0'},hasAttribute:()=>false})}});
- assert.equal((h.dialog().innerHTML.match(/<iframe /g)||[]).length,12);assert.ok(h.dialog().innerHTML.includes('OH-0'));assert.ok(!h.dialog().innerHTML.includes('OH-54'));
+ assert.equal((h.dialog().innerHTML.match(/<article /g)||[]).length,12);assert.ok(h.dialog().innerHTML.includes('OH-0'));assert.ok(!h.dialog().innerHTML.includes('OH-54'));
  await h.dialog().handlers.click({target:{closest:()=>({dataset:{},hasAttribute:n=>n==='data-export-field-log'})}});
  assert.equal(JSON.parse(h.exports().find(f=>f.name==='Registros.json').data).records.length,55);assert.equal((h.exports()[0].data.match(/<article /g)||[]).length,55);assert.ok(h.exports()[0].data.includes('OH-54'));
- const restored=harness(h.data());await restored.album.ready;await restored.album.openReferences();assert.ok(restored.dialog().innerHTML.includes('55</b> registros'));assert.equal((restored.dialog().innerHTML.match(/<iframe /g)||[]).length,12);
+ const restored=harness(h.data());await restored.album.ready;await restored.album.openReferences();assert.ok(restored.dialog().innerHTML.includes('55</b> registros'));assert.equal((restored.dialog().innerHTML.match(/<article /g)||[]).length,12);
+});
+
+test('hydrant recording never inserts or exports an unrelated Street View image',async()=>{
+ const h=harness({version:1,owner:'lms:qa',photos:[],visited:[],references:[]});await h.album.ready;
+ await h.album.recordReal('general',undefined,{liveReference:true});
+ assert.ok(h.dialog().classList.contains('pa-live-record'));
+ assert.ok(h.dialog().innerHTML.includes('El visor original permanece visible'));
+ assert.ok(!/<iframe|<img|maps\/embed/.test(h.dialog().innerHTML));
+ h.form().values={asset:'hydrant',title:'WATER-01',locationDescription:'Acera frente a 859',observation:'Hidrante rojo con tapa plateada junto al curb.',verification:'Owner por verificar.'};
+ await h.form().handlers.submit({preventDefault(){}});
+ assert.equal(h.data().fieldRecords[0].asset,'hydrant');assert.equal(h.data().fieldRecords[0].embedUrl,null);
+ assert.ok(!h.dialog().classList.contains('pa-live-record'));
+ assert.ok(h.dialog().innerHTML.includes('Fire Hydrant'));assert.ok(h.dialog().innerHTML.includes('Sin fotografía guardada'));
+ assert.ok(!/<iframe|<img|maps\/embed/.test(h.dialog().innerHTML));
+ await h.dialog().handlers.click({target:{closest:()=>({dataset:{},hasAttribute:n=>n==='data-export-field-log'})}});
+ const html=h.exports().find(f=>f.name==='Registro_de_campo.html').data;
+ assert.ok(html.includes('WATER-01'));assert.ok(html.includes('Sin fotografía guardada'));assert.ok(!/<iframe|<img|maps\/embed/.test(html));
+ const restored=harness(h.data());await restored.album.ready;await restored.album.openReferences();assert.ok(restored.dialog().innerHTML.includes('Fire Hydrant'));assert.ok(!/<iframe|<img|maps\/embed/.test(restored.dialog().innerHTML));
 });

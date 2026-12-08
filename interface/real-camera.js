@@ -27,7 +27,7 @@ function normalizeRecord(value){
  const stop=(root.OSP_REAL_STOPS||[]).find(s=>s.id===value.stopId);
  if((!stop&&value.stopId!=='general')||!Object.hasOwn(root.OSP_REAL_ASSETS||{},value.asset))return null;
  const str=(key,n)=>typeof value[key]==='string'?value[key].trim().slice(0,n):'';
- const item={id:str('id',80),stopId:stop?.id||'general',locationDescription:str('locationDescription',300),asset:value.asset,title:str('title',100),observation:str('observation',1200),verification:str('verification',1200),createdAt:str('createdAt',40),sourceKind:stop?'configured-street-view-record':'unlocated-street-view-record',captureType:'simulated',coordinates:stop?[...stop.coordinates]:null,embedUrl:(stop||root.OSP_REAL_STOPS[0]).embedUrl};
+ const item={id:str('id',80),stopId:stop?.id||'general',locationDescription:str('locationDescription',300),asset:value.asset,title:str('title',100),observation:str('observation',1200),verification:str('verification',1200),createdAt:str('createdAt',40),sourceKind:stop?'configured-street-view-record':'unlocated-street-view-record',captureType:'simulated',coordinates:stop?[...stop.coordinates]:null,embedUrl:stop?.embedUrl||null};
  if(!item.id||!item.title||item.observation.length<10||!item.createdAt)return null;
  return item;
 }
