@@ -10,7 +10,8 @@ function harness(initial,locked=false){
  ctx.OSPRestoreRouteVisits=data=>data.visited||[];ctx.OSPAlbumZip=files=>{exports=files;return {}};
  const tracker={snapshot:()=>({learner:{id:'qa',name:'QA'},rows:[{n:0,last:null}],readonly:locked})};
  const album=ctx.createOSPPhotoAlbum({tracker,site:{selectedLatitude:25.84,selectedLongitude:-80.26},route:Array(5).fill({}),questions:[{correct:1}],onRealStop:id=>selectedStop=id});
- return {album,form:()=>lastForm,dialog:()=>lastDialog,data:()=>saved,selected:()=>selectedStop,exports:()=>exports};
+ const host=()=>{const nodes={};return {innerHTML:'',hidden:true,replaceChildren(){this.innerHTML=''},closest(){return {scrollTo(){}}},querySelector(selector){if(selector==='form')return lastForm=makeForm();return nodes[selector]||(nodes[selector]={textContent:'',handlers:{},addEventListener(n,f){this.handlers[n]=f},focus(){}})}}};
+ return {album,host,form:()=>lastForm,dialog:()=>lastDialog,data:()=>saved,selected:()=>selectedStop,exports:()=>exports};
 }
 test('visual records persist under the selected stop without changing photos, visits, or legacy references',async()=>{
  const legacy={id:'legacy',url:'https://www.google.com/maps/',title:'Prior reference',observation:'Prior note',createdAt:'2026-12-07'};
@@ -47,18 +48,30 @@ test('more than fifty independent findings persist with bounded visible pages an
 
 test('hydrant recording never inserts or exports an unrelated Street View image',async()=>{
  const h=harness({version:1,owner:'lms:qa',photos:[],visited:[],references:[]});await h.album.ready;
- await h.album.recordReal('general',undefined,{liveReference:true});
- assert.ok(h.dialog().classList.contains('pa-live-record'));
- assert.ok(h.dialog().innerHTML.includes('El visor original permanece visible'));
- assert.ok(!/<iframe|<img|maps\/embed/.test(h.dialog().innerHTML));
+ const container=h.host(),controls={hidden:false};
+ await h.album.recordReal('general',undefined,{container,controls});
+ assert.equal(h.dialog().open,false);assert.equal(container.hidden,false);assert.equal(controls.hidden,true);
+ assert.ok(container.innerHTML.includes('Puedes seguir mirando la calle'));
+ assert.ok(!/<iframe|<img|maps\/embed/.test(container.innerHTML));
  h.form().values={asset:'hydrant',title:'WATER-01',locationDescription:'Acera frente a 859',observation:'Hidrante rojo con tapa plateada junto al curb.',verification:'Owner por verificar.'};
  await h.form().handlers.submit({preventDefault(){}});
  assert.equal(h.data().fieldRecords[0].asset,'hydrant');assert.equal(h.data().fieldRecords[0].embedUrl,null);
- assert.ok(!h.dialog().classList.contains('pa-live-record'));
+ assert.equal(container.hidden,true);assert.equal(container.innerHTML,'');assert.equal(controls.hidden,false);
  assert.ok(h.dialog().innerHTML.includes('Fire Hydrant'));assert.ok(h.dialog().innerHTML.includes('Sin fotografía guardada'));
  assert.ok(!/<iframe|<img|maps\/embed/.test(h.dialog().innerHTML));
  await h.dialog().handlers.click({target:{closest:()=>({dataset:{},hasAttribute:n=>n==='data-export-field-log'})}});
  const html=h.exports().find(f=>f.name==='Registro_de_campo.html').data;
  assert.ok(html.includes('WATER-01'));assert.ok(html.includes('Sin fotografía guardada'));assert.ok(!/<iframe|<img|maps\/embed/.test(html));
  const restored=harness(h.data());await restored.album.ready;await restored.album.openReferences();assert.ok(restored.dialog().innerHTML.includes('Fire Hydrant'));assert.ok(!/<iframe|<img|maps\/embed/.test(restored.dialog().innerHTML));
+});
+
+test('inline close and validation leave the street interactive and restore sidebar controls',async()=>{
+ const h=harness({version:1,owner:'lms:qa',photos:[],visited:[],references:[]});await h.album.ready;
+ const container=h.host(),controls={hidden:false};
+ await h.album.recordReal('general',undefined,{container,controls});
+ h.form().values={asset:'hydrant',title:'',observation:''};await h.form().handlers.submit({preventDefault(){}});
+ assert.equal(h.dialog().open,false);assert.equal(container.hidden,false);assert.ok(container.querySelector('[data-status]').textContent.includes('Selecciona el activo'));
+ container.querySelector('[data-close-record]').handlers.click();assert.equal(container.hidden,true);assert.equal(controls.hidden,false);assert.equal(h.dialog().open,false);
+ await h.album.recordReal('general',undefined,{container,controls});assert.equal(controls.hidden,true);
+ h.album.closeRealRecord();assert.equal(controls.hidden,false);assert.equal(container.innerHTML,'');
 });

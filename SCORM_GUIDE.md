@@ -125,7 +125,7 @@ El visor reutiliza un contexto gráfico y las imágenes decodificadas, precarga 
 
 ## Álbum de hallazgos de Street View
 
-La referencia real permite recorrer la calle sin un selector lateral de paradas. «Registrar hallazgo» abre un formulario lateral con el visor original visible, sin crear otro iframe, recargar la vista ni cambiar su orientación. El control se llama así porque el embed de Google no entrega una fotografía del encuadre al simulador. Se conserva el destello como respuesta visual del botón.
+La referencia real permite recorrer la calle sin un selector lateral de paradas. «Registrar hallazgo» abre un formulario dentro del panel derecho existente, sin ventana modal ni superposición sobre el visor. Se puede seguir navegando en Street View; no se crea otro iframe, se recarga la vista ni se cambia su orientación. Cerrar, abrir el álbum o cambiar de sección restaura los controles del panel. El control se llama así porque el embed de Google no entrega una fotografía del encuadre al simulador. Se conserva el destello como respuesta visual del botón.
 
 Cada registro tiene una tarjeta con activo, ID, ubicación descrita por el alumno, observaciones y datos pendientes. La tarjeta indica «Sin fotografía guardada» en vez de mostrar una vista fija de otro activo. Los registros anteriores asociados a A–E conservan sus metadatos y un acceso explícito a su referencia anterior de ubicación; nunca se presenta esa referencia como fotografía del hallazgo.
 

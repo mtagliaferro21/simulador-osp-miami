@@ -7,6 +7,8 @@ root.createOSPPhotoAlbum=function({tracker,site,route,questions,onRealStop}){
  const owner=t.learner.id?`lms:${t.learner.id}`:'practice';
  const key=`fielding-v1:${owner}`;
  let recordPage=0;const pageSize=12;
+ let disposeRealRecord=null;
+ function closeRealRecord(){const dispose=disposeRealRecord;disposeRealRecord=null;dispose?.();}
  let fieldRecords=[],references=[],photos=[],visited=[],db=null,storageError='',loaded=false,busy=false,disposeDetail=null;
  const dialog=document.createElement('dialog');dialog.className='pa-dialog';dialog.setAttribute('aria-label','Álbum de fotografías de Fielding');document.body.append(dialog);
  const locked=()=>{const s=tracker.snapshot();return s.blocked||s.readonly||s.finished||!!s.assessment?.passed;};
@@ -24,7 +26,8 @@ root.createOSPPhotoAlbum=function({tracker,site,route,questions,onRealStop}){
    return new Promise(resolve=>{const tx=db.transaction('albums','readwrite');tx.objectStore('albums').put({version:1,routeVersion:2,owner,photos,visited,references,fieldRecords},key);tx.oncomplete=()=>{storageError='';resolve(true);};tx.onabort=tx.onerror=()=>{storageError='El almacenamiento falló o está lleno. Exporta el álbum ahora; los cambios solo permanecen en esta sesión.';resolve(false);};});
  }
  function result(){const s=tracker.snapshot();return A.evaluate(photos,visited,questions.map((q,i)=>({correct:s.rows[i].n>0&&s.rows[i].last===q.correct})),route.length);}
- function show(html,{liveReference=false}={}){dialog.classList.remove('pa-visual-album','pa-live-record');if(liveReference)dialog.classList.add('pa-live-record');disposeDetail?.();disposeDetail=null;dialog.innerHTML=`<div class="pa-top"><h2>${liveReference?'Registrar hallazgo':'Álbum de fotografías de Fielding'}</h2><button type="button" data-close aria-label="Cerrar álbum">Cerrar</button></div>${html}<p class="pa-error" role="status" data-status></p>`;if(!dialog.open)dialog.showModal();dialog.scrollTop=0;}
+ function show(html){closeRealRecord();dialog.classList.remove('pa-visual-album');disposeDetail?.();disposeDetail=null;dialog.innerHTML=`<div class="pa-top"><h2>Álbum de fotografías de Fielding</h2><button type="button" data-close aria-label="Cerrar álbum">Cerrar</button></div>${html}<p class="pa-error" role="status" data-status></p>`;if(!dialog.open)dialog.showModal();dialog.scrollTop=0;}
+
  function note(){return `<p class="pa-note">Recreación didáctica cerca de ${site.selectedLatitude}, ${site.selectedLongitude}. Las imágenes son evidencia simulada, no fotografías ni coordenadas verificadas de activos reales. Las fotos permanecen en este navegador; exporta el álbum para documentar tu trabajo.</p>${storageError?`<p class="pa-warning">${e(storageError)}</p>`:''}`;}
  function status(message){dialog.querySelector('[data-status]').textContent=message;}
  function checklist(r){return `<div class="pa-checklist">${r.slots.map(s=>`<span class="${s.passed?'pa-ok':'pa-fail'}">${s.passed?'✓':'○'} ${e(s.label)}</span>`).join('')}</div>`;}
@@ -44,14 +47,27 @@ root.createOSPPhotoAlbum=function({tracker,site,route,questions,onRealStop}){
  async function openReferences(){await ready;const rows=tracker.snapshot().rows,pages=Math.max(1,Math.ceil(fieldRecords.length/pageSize));recordPage=Math.max(0,Math.min(recordPage,pages-1));
   show(`<h3>Tu registro de campo</h3><div class="pa-field-stats"><span><b>${fieldRecords.length}</b> registros simulados</span><span><b>${questions.filter((q,i)=>rows[i].n>0&&rows[i].last===q.correct).length} / ${questions.length}</b> preguntas correctas</span></div><div class="pa-stop-grid">${cardsHtml()}</div>${fieldRecords.length?'':'<p>Todavía no hay hallazgos. Cierra el álbum y selecciona Registrar hallazgo para documentar lo que observas.</p>'}${pages>1?`<nav class="pa-actions" aria-label="Páginas del álbum"><button data-record-page="${recordPage-1}" ${recordPage===0?'disabled':''}>Página anterior</button><span role="status">Página ${recordPage+1} de ${pages} · ${fieldRecords.length} registros</span><button data-record-page="${recordPage+1}" ${recordPage===pages-1?'disabled':''}>Página siguiente</button></nav>`:''}<p class="pa-note">Sin límite programado de registros. Estas tarjetas conservan tus observaciones; no contienen fotografías de Google. El giro, zoom y ubicación actual del visor no se guardan automáticamente. Estos registros no sustituyen las fotos de la evaluación de Fielding. Exporta tu trabajo antes de borrar los datos del navegador.</p><div class="pa-actions"><button data-back-album>Fotografías de Fielding</button><button data-export-field-log ${fieldRecords.length?'':'disabled'}>Exportar registro</button></div>${storageError?`<p class="pa-warning">${e(storageError)}</p>`:''}${references.length?`<details><summary>Referencias guardadas anteriormente (${references.length})</summary><div class="pa-cards">${referencesHtml()}</div><button data-export-references>Exportar referencias anteriores</button></details>`:''}`);dialog.classList.add('pa-visual-album');
  }
- async function recordReal(stopId='general',p,{liveReference=false}={}){
-  await ready;if(locked())return openReferences();const stop=root.OSP_REAL_STOPS.find(s=>s.id===stopId);if(!stop&&stopId!=='general')return;
+ async function recordReal(stopId='general',p,{container=null,controls=null}={}){
+  await ready;closeRealRecord();if(locked())return openReferences();const stop=root.OSP_REAL_STOPS.find(s=>s.id===stopId);if(!stop&&stopId!=='general')return;
   const current=p||{title:'',asset:'',observation:'',verification:'',createdAt:new Date().toISOString()};
-  show(`<h3>${p?'Editar registro':'Nuevo hallazgo'}${stop?` · Parada ${e(stop.id)}`:''}</h3><p class="pa-note">${liveReference?'El visor original permanece visible. No se ha tomado ni guardado una fotografía.':'Este registro contiene observaciones, no una fotografía del encuadre.'}</p><form class="pa-form"><p>Registra únicamente lo que observaste. La presencia y clasificación del activo requieren tu revisión.</p><label>Activo observado<select name="asset" required><option value="">Selecciona el activo</option>${Object.entries(root.OSP_REAL_ASSETS).map(([id,title])=>`<option value="${e(id)}" ${current.asset===id?'selected':''}>${e(title)}</option>`).join('')}</select></label><label>Ubicación del hallazgo (opcional)<input name="locationDescription" maxlength="300" value="${e(current.locationDescription||'')}" placeholder="Ej.: acera norte, frente al número…"></label><label>ID o nombre del registro<input name="title" required maxlength="100" value="${e(current.title)}" placeholder="Ej.: WATER-01 · Fire Hydrant"></label><label>Observaciones<textarea name="observation" required minlength="10" maxlength="1200" placeholder="Describe el hallazgo que observaste.">${e(current.observation)}</textarea></label><label>Información por verificar<textarea name="verification" maxlength="1200" placeholder="Anota lo que la imagen no permite confirmar.">${e(current.verification||'')}</textarea></label><div class="pa-actions"><button type="submit" class="pa-primary">Guardar registro</button><button type="button" data-open-references>Volver al álbum</button></div></form>`,{liveReference});
-  const f=dialog.querySelector('form');
+  const markup=`<h3>${p?'Editar registro':'Nuevo hallazgo'}${stop?` · Parada ${e(stop.id)}`:''}</h3><p class="pa-note">${container?'Puedes seguir mirando la calle mientras registras lo observado. No se guarda una fotografía de Google.':'Este registro contiene observaciones, no una fotografía del encuadre.'}</p><form class="pa-form"><p>Registra únicamente lo que observaste. La presencia y clasificación del activo requieren tu revisión.</p><label>Activo observado<select name="asset" required><option value="">Selecciona el activo</option>${Object.entries(root.OSP_REAL_ASSETS).map(([id,title])=>`<option value="${e(id)}" ${current.asset===id?'selected':''}>${e(title)}</option>`).join('')}</select></label><label>Ubicación del hallazgo (opcional)<input name="locationDescription" maxlength="300" value="${e(current.locationDescription||'')}" placeholder="Ej.: acera norte, frente al número…"></label><label>ID o nombre del registro<input name="title" required maxlength="100" value="${e(current.title)}" placeholder="Ej.: WATER-01 · Fire Hydrant"></label><label>Observaciones<textarea name="observation" required minlength="10" maxlength="1200" placeholder="Describe el hallazgo que observaste.">${e(current.observation)}</textarea></label><label>Información por verificar<textarea name="verification" maxlength="1200" placeholder="Anota lo que la imagen no permite confirmar.">${e(current.verification||'')}</textarea></label><div class="pa-actions"><button type="submit" class="pa-primary">Guardar registro</button><button type="button" data-open-references>Volver al álbum</button></div></form>`;
+  if(container){
+   if(dialog.open)dialog.close();
+   container.innerHTML=`<div class="pa-top"><h2>Registrar hallazgo</h2><button type="button" data-close-record aria-label="Cerrar registro">Cerrar</button></div>${markup}<p class="pa-error" role="status" data-status></p>`;
+   container.hidden=false;if(controls)controls.hidden=true;
+   disposeRealRecord=()=>{container.hidden=true;container.replaceChildren();if(controls)controls.hidden=false;};
+   container.querySelector('[data-close-record]').addEventListener('click',closeRealRecord);
+   container.querySelector('[data-open-references]').addEventListener('click',openReferences);
+   container.closest('.field-sidebar')?.scrollTo(0,0);
+   container.querySelector('[name="asset"]')?.focus({preventScroll:true});
+  }else show(markup);
+  const target=container||dialog;
+  const recordStatus=message=>{target.querySelector('[data-status]').textContent=message;};
+
+  const f=target.querySelector('form');
   f.addEventListener('submit',async ev=>{ev.preventDefault();if(locked()||busy)return;
    const item=root.OSPRealCamera.normalizeRecord({...Object.fromEntries(new FormData(f)),id:current.id||crypto.randomUUID(),stopId,createdAt:current.createdAt});
-   if(!item){status('Selecciona el activo y completa el nombre y al menos 10 caracteres de observación.');return;}
+   if(!item){recordStatus('Selecciona el activo y completa el nombre y al menos 10 caracteres de observación.');return;}
    busy=true;f.querySelector('[type="submit"]').disabled=true;const i=fieldRecords.findIndex(r=>r.id===item.id);if(i<0)fieldRecords.push(item);else fieldRecords[i]=item;
    await persist();busy=false;recordPage=Math.floor(Math.max(0,fieldRecords.length-1)/pageSize);await openReferences();
   });
@@ -166,6 +182,6 @@ root.createOSPPhotoAlbum=function({tracker,site,route,questions,onRealStop}){
   if(b.hasAttribute('data-submit-assessment')&&!locked()&&!busy){busy=true;const r=result();tracker.submitAssessment({score:r.score,passed:r.passed,acceptedPhotos:r.acceptedPhotos,routeComplete:r.routeComplete});busy=false;await open();const s=tracker.snapshot();if(s.error)status(s.error);else if(!r.passed)status('Aún no aprobado. Completa los requisitos fotográficos pendientes, visita los cinco puntos y corrige las respuestas de inspección.');else status(s.mode==='lms'?'Resultado aprobado enviado a TalentLMS. Exporta el álbum para documentar tu trabajo.':'Práctica aprobada. No se emite certificado fuera del curso.');}
  });
  dialog.addEventListener('close',()=>{disposeDetail?.();disposeDetail=null;});
- return {capture,open,detail,reference,recordReal,openReferences,visit:async index=>{await ready;if(!visited.includes(index)&&!locked()){visited.push(index);visited.sort();await persist();}},ready};
+ return {capture,open,detail,reference,recordReal,openReferences,closeRealRecord,visit:async index=>{await ready;if(!visited.includes(index)&&!locked()){visited.push(index);visited.sort();await persist();}},ready};
 };
 })(window);

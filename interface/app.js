@@ -197,6 +197,8 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
       <aside class="field-sidebar" aria-label="Controles de la referencia real">
         <div class="field-sidebar-head"><h2>Referencia de ubicación real</h2><p>E 21st Street · Hialeah</p></div>
         <div class="field-sidebar-body">
+          <section class="pa-inline-record" data-real-record-form hidden aria-label="Registro de hallazgo"></section>
+          <div data-real-standard-controls>
           <div class="field-actions field-camera-actions"><button type="button" class="md-primary" data-real-take-photo>Registrar hallazgo</button><button type="button" class="md-secondary" data-open-real-album>Álbum de hallazgos</button></div>
           ${routeModes("realStreet")}
           <div class="field-actions"><button class="md-secondary" type="button" data-site-start>Volver al inicio</button>
@@ -205,6 +207,7 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
           <p class="field-note" data-real-date>Vista preconfigurada · ${escapeHtml(window.OSP_REAL_STOPS[realStopIndex].date)}.</p>
           <p class="field-note">Las imágenes de Google requieren internet; la nitidez depende de la captura, el zoom y la carga. Los controles propios de Google permanecen dentro de su visor.</p>
           <p class="field-note">El recorrido de Fielding utiliza una recreación didáctica. Sus activos no son un inventario verificado de esta calle.</p>
+          </div>
         </div><div class="field-sidebar-footer">${summaryButton()}</div>
       </aside></div>`;
   }
@@ -381,6 +384,7 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
   }
 
   function navigate(view) {
+    album.closeRealRecord();
     clearTimeout(transitionTimer);
     state.view = view;
     if(view !== "overview")root.classList.remove("ir-expanded");
@@ -419,7 +423,7 @@ const stops = canonicalStops.map(q => Object.fromEntries(Object.entries(q).map((
     } else if ("realTakePhoto" in button.dataset) {
       button.disabled=true;
       window.OSPRealCamera.flash(root.querySelector('.md-real-viewer')).then(()=>{
-        if(state.view==="realStreet")album.recordReal('general',undefined,{liveReference:true});
+        if(state.view==="realStreet")album.recordReal('general',undefined,{container:root.querySelector('[data-real-record-form]'),controls:root.querySelector('[data-real-standard-controls]')});
       }).finally(()=>button.disabled=false);
     } else if ("openRealAlbum" in button.dataset) {
       album.openReferences();
